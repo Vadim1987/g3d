@@ -2,43 +2,18 @@
 
 groverburger's 3D engine (g3d) simplifies [LÖVE](http://love2d.org)'s 3d capabilities to be as simple to use as possible.
 
-![pic1](demo.gif)
+## Getting Started on Compy
 
-## Getting Started
+This fork is a Compy project. All files are in one folder,
+the engine files are named `g3d_*`, and the code can be edited
+in the built-in editor. Copy the files into a project folder
+and run it: `main.lua` is the Earth and Moon demo and shows
+the FPS in the top left corner.
 
-1. Download the latest release version.
-2. Add the `g3d` folder to your LÖVE project.
-3. Add `local g3d = require "g3d"` to your `main.lua` file.
-
-The entire `main.lua` file for the Earth and Moon demo is under 30 lines:
-
-```lua
-local g3d = require "g3d"
-local earth = g3d.newModel("assets/sphere.obj", "assets/earth.png", {4,0,0})
-local moon = g3d.newModel("assets/sphere.obj", "assets/moon.png", {4,5,0}, nil, 0.5)
-local background = g3d.newModel("assets/sphere.obj", "assets/starfield.png", nil, nil, 500)
-local timer = 0
-
-function love.update(dt)
-    timer = timer + dt
-    moon:setTranslation(math.cos(timer)*5 + 4, math.sin(timer)*5, 0)
-    moon:setRotation(0, 0, timer - math.pi/2)
-    g3d.camera.firstPersonMovement(dt)
-    if love.keyboard.isDown "escape" then
-        love.event.push "quit"
-    end
-end
-
-function love.draw()
-    earth:draw()
-    moon:draw()
-    background:draw()
-end
-
-function love.mousemoved(x,y, dx,dy)
-    g3d.camera.firstPersonLook(dx,dy)
-end
-```
+Compy's screen has no depth buffer, so the demo draws the
+scene into its own canvas with one. Compy also hands the
+program its own drawing colour, so the demo sets white before
+drawing. Collisions are removed.
 
 ## Features
 
@@ -47,7 +22,6 @@ end
 - Perspective and orthographic cameras
 - Custom vertex and fragment shader support
 - Basic first-person movement and camera controls
-- Lightweight collision queries
 - Simple, commented, and organized
 
 ## Documentation
