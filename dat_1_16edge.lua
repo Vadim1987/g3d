@@ -1,0 +1,18 @@
+local MAIN_COLOR, M, T, W = ...
+-- Circle 0.0625
+-- Name: 1-16edge.dat
+-- Author: Marc Klein [marckl]
+LDRAW_ORG("Primitive") -- UPDATE 2017-01
+-- !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+
+W = BFC_CERTIFY(W, 1)
+
+-- !HISTORY 2004-03-02 [PTadmin] Official Update 2004-01
+-- !HISTORY 2007-06-22 [PTadmin] Header formatted for
+  -- Contributor Agreement
+-- !HISTORY 2008-07-01 [PTadmin] Official Update 2008-01
+-- !HISTORY 2017-01-15 [Steffen] BFCed
+-- !HISTORY 2017-12-30 [PTadmin] Official Update 2017-01
+
+edge(M, T, 1, 0, 0, 0.9239, 0, 0.3827)
+

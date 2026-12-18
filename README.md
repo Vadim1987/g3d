@@ -30,6 +30,13 @@ LDraw parts library from ldraw.org, update 2026-09, each with
 `parts/s/3001s01.dat`, `parts/3003.dat`, `parts/s/3003s01.dat`,
 `parts/s/3003s02.dat` and `models/pyramid.ldr`.
 
+`ldr_ef08217_05.lua` and the files it uses are made the same way
+from `models/ef08217_05.ldr` of
+[elecfreaks_ldraw](https://github.com/nagydani/elecfreaks_ldraw)
+at commit fc1ae64, with its parts and the same LDraw library.
+Its submodels, `ldr_Pushrod.lua`, `ldr_RingbitHolder.lua` and
+`ldr_Wipers.lua`, come from the model's own file.
+
 Compy's screen has no depth buffer, so the demo draws the
 scene into its own canvas with one. Compy also hands the
 program its own drawing colour, so the demo sets white before

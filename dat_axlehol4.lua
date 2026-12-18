@@ -1,0 +1,560 @@
+local MAIN_COLOR, M, T, W = ...
+-- Technic Axle Hole Open One Side
+-- Name: axlehol4.dat
+-- Author: James Jessiman
+LDRAW_ORG("Primitive") -- UPDATE 2022-02
+-- !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+
+W = BFC_CERTIFY(W, 1)
+
+-- !HISTORY 2000-05-07 [PTadmin] Official Update 2000-01
+-- !HISTORY 2002-11-08 [OrionP] Adjusted fit and precision
+-- !HISTORY 2003-03-12 [PTadmin] Official Update 2003-01
+-- !HISTORY 2005-05-15 [guyvivan] Use 1-8chrd.dat primitive
+-- !HISTORY 2005-12-28 [PTadmin] Official Update 2005-01
+-- !HISTORY 2007-06-24 [PTadmin] Header formatted for
+  -- Contributor Agreement
+-- !HISTORY 2008-07-01 [PTadmin] Official Update 2008-01
+-- !HISTORY 2021-03-25 [Sirio] Added adapter rings and rounded
+  -- to four decimals
+-- !HISTORY 2021-12-20 [MagFors] Reshaped the hole
+-- !HISTORY 2022-03-06 [PTadmin] Official Update 2022-02
+
+placeN(M, T, W, dat_axl5hol9, MAIN_COLOR, 0, 0, 0)
+placeN(M, T, W, dat_axl5hol9, MAIN_COLOR, 0, 1, 0)
+placeN(M, T, W, dat_axl5ho10, MAIN_COLOR, 0, 0, 0)
+place(M, T, W, dat_axl5ho10, MAIN_COLOR, 0, 1, 0, 6)
+
+ref(
+  M,
+  T,
+  W,
+  dat_rect3,
+  MAIN_COLOR,
+  5.8011,
+  0.5,
+  1,
+  0,
+  0,
+  -0.1988,
+  -0.5,
+  0,
+  0,
+  0,
+  1,
+  1
+)
+ref(
+  M,
+  T,
+  W,
+  dat_rect3,
+  MAIN_COLOR,
+  -5.8011,
+  0.5,
+  1,
+  0,
+  0,
+  0.1988,
+  -0.5,
+  0,
+  0,
+  0,
+  1,
+  1
+)
+ref(
+  M,
+  T,
+  W,
+  dat_rect3,
+  MAIN_COLOR,
+  -5.8011,
+  0.5,
+  -1,
+  0,
+  0,
+  0.1988,
+  -0.5,
+  0,
+  0,
+  0,
+  -1,
+  -1
+)
+ref(
+  M,
+  T,
+  W,
+  dat_rect3,
+  MAIN_COLOR,
+  -1,
+  0.5,
+  -5.8011,
+  0,
+  -1,
+  -1,
+  -0.5,
+  0,
+  0,
+  0,
+  0,
+  0.1988
+)
+ref(
+  M,
+  T,
+  W,
+  dat_rect3,
+  MAIN_COLOR,
+  1,
+  0.5,
+  -5.8011,
+  0,
+  1,
+  1,
+  -0.5,
+  0,
+  0,
+  0,
+  0,
+  0.1988
+)
+ref(
+  M,
+  T,
+  W,
+  dat_rect3,
+  MAIN_COLOR,
+  5.8011,
+  0.5,
+  -1,
+  0,
+  0,
+  -0.1988,
+  -0.5,
+  0,
+  0,
+  0,
+  -1,
+  -1
+)
+outline(M, T, -6, 0, 0, -6, 1, 0, -5.6023, 0, -2, -5.6023, 0, 2)
+outline(M, T, 0, 0, -6, 0, 1, -6, -2, 0, -5.6023, 2, 0, -5.6023)
+outline(M, T, 6, 0, 0, 6, 1, 0, 5.6023, 0, 2, 5.6023, 0, -2)
+
+quad(
+  M,
+  T,
+  W,
+  MAIN_COLOR,
+  4,
+  1,
+  2,
+  5.6023,
+  1,
+  2,
+  5.6023,
+  0,
+  2,
+  4,
+  0,
+  2
+)
+quad(
+  M,
+  T,
+  W,
+  MAIN_COLOR,
+  4,
+  1,
+  2,
+  4,
+  0,
+  2,
+  2.5,
+  0,
+  2.5,
+  2.5,
+  1,
+  2.5
+)
+quad(
+  M,
+  T,
+  W,
+  MAIN_COLOR,
+  2.5,
+  1,
+  2.5,
+  2.5,
+  0,
+  2.5,
+  2,
+  0,
+  4,
+  2,
+  1,
+  4
+)
+quad(
+  M,
+  T,
+  W,
+  MAIN_COLOR,
+  2,
+  1,
+  4,
+  2,
+  0,
+  4,
+  2,
+  0,
+  5.6023,
+  2,
+  1,
+  5.6023
+)
+quad(
+  M,
+  T,
+  W,
+  MAIN_COLOR,
+  -2,
+  1,
+  4,
+  -2,
+  1,
+  5.6023,
+  -2,
+  0,
+  5.6023,
+  -2,
+  0,
+  4
+)
+quad(
+  M,
+  T,
+  W,
+  MAIN_COLOR,
+  -2,
+  1,
+  4,
+  -2,
+  0,
+  4,
+  -2.5,
+  0,
+  2.5,
+  -2.5,
+  1,
+  2.5
+)
+quad(
+  M,
+  T,
+  W,
+  MAIN_COLOR,
+  -2.5,
+  1,
+  2.5,
+  -2.5,
+  0,
+  2.5,
+  -4,
+  0,
+  2,
+  -4,
+  1,
+  2
+)
+quad(
+  M,
+  T,
+  W,
+  MAIN_COLOR,
+  -4,
+  1,
+  2,
+  -4,
+  0,
+  2,
+  -5.6023,
+  0,
+  2,
+  -5.6023,
+  1,
+  2
+)
+quad(
+  M,
+  T,
+  W,
+  MAIN_COLOR,
+  -5.6023,
+  1,
+  -2,
+  -5.6023,
+  0,
+  -2,
+  -4,
+  0,
+  -2,
+  -4,
+  1,
+  -2
+)
+quad(
+  M,
+  T,
+  W,
+  MAIN_COLOR,
+  -4,
+  1,
+  -2,
+  -4,
+  0,
+  -2,
+  -2.5,
+  0,
+  -2.5,
+  -2.5,
+  1,
+  -2.5
+)
+quad(
+  M,
+  T,
+  W,
+  MAIN_COLOR,
+  -2.5,
+  1,
+  -2.5,
+  -2.5,
+  0,
+  -2.5,
+  -2,
+  0,
+  -4,
+  -2,
+  1,
+  -4
+)
+quad(
+  M,
+  T,
+  W,
+  MAIN_COLOR,
+  -2,
+  1,
+  -4,
+  -2,
+  0,
+  -4,
+  -2,
+  0,
+  -5.6023,
+  -2,
+  1,
+  -5.6023
+)
+quad(
+  M,
+  T,
+  W,
+  MAIN_COLOR,
+  2,
+  1,
+  -5.6023,
+  2,
+  0,
+  -5.6023,
+  2,
+  0,
+  -4,
+  2,
+  1,
+  -4
+)
+quad(
+  M,
+  T,
+  W,
+  MAIN_COLOR,
+  2,
+  1,
+  -4,
+  2,
+  0,
+  -4,
+  2.5,
+  0,
+  -2.5,
+  2.5,
+  1,
+  -2.5
+)
+quad(
+  M,
+  T,
+  W,
+  MAIN_COLOR,
+  2.5,
+  1,
+  -2.5,
+  2.5,
+  0,
+  -2.5,
+  4,
+  0,
+  -2,
+  4,
+  1,
+  -2
+)
+quad(
+  M,
+  T,
+  W,
+  MAIN_COLOR,
+  4,
+  1,
+  -2,
+  4,
+  0,
+  -2,
+  5.6023,
+  0,
+  -2,
+  5.6023,
+  1,
+  -2
+)
+outline(M, T, 4, 1, 2, 4, 0, 2, 5.6023, 1, 2, 2.5, 1, 2.5)
+outline(M, T, 2.5, 1, 2.5, 2.5, 0, 2.5, 2, 1, 4, 4, 1, 2)
+outline(M, T, 2, 1, 4, 2, 0, 4, 2.5, 1, 2.5, 2, 1, 5.6023)
+outline(M, T, -2, 1, 4, -2, 0, 4, -2, 1, 5.6023, -2.5, 1, 2.5)
+outline(M, T, -2.5, 1, 2.5, -2.5, 0, 2.5, -2, 1, 4, -4, 1, 2)
+outline(M, T, -4, 1, 2, -4, 0, 2, -2.5, 1, 2.5, -5.6023, 1, 2)
+outline(
+  M,
+  T,
+  -4,
+  1,
+  -2,
+  -4,
+  0,
+  -2,
+  -5.6023,
+  1,
+  -2,
+  -2.5,
+  1,
+  -2.5
+)
+outline(
+  M,
+  T,
+  -2.5,
+  1,
+  -2.5,
+  -2.5,
+  0,
+  -2.5,
+  -4,
+  1,
+  -2,
+  -2,
+  1,
+  -4
+)
+outline(
+  M,
+  T,
+  -2,
+  1,
+  -4,
+  -2,
+  0,
+  -4,
+  -2.5,
+  1,
+  -2.5,
+  -2,
+  1,
+  -5.6023
+)
+outline(M, T, 2, 1, -4, 2, 0, -4, 2, 1, -5.6023, 2.5, 1, -2.5)
+outline(M, T, 2.5, 1, -2.5, 2.5, 0, -2.5, 4, 1, -2, 2, 1, -4)
+outline(M, T, 4, 1, -2, 4, 0, -2, 5.6023, 1, -2, 2.5, 1, -2.5)
+
+-- // Adapter rings
+stretch(M, T, W, dat_1_16chrd, MAIN_COLOR, 0, 0, 0, 6, 1, 6)
+stretch(M, T, W, dat_1_16chrd, MAIN_COLOR, 0, 0, 0, -6, 1, 6)
+stretch(M, T, W, dat_1_16chrd, MAIN_COLOR, 0, 0, 0, -6, 1, -6)
+ref(
+  M,
+  T,
+  W,
+  dat_1_16chrd,
+  MAIN_COLOR,
+  0,
+  0,
+  0,
+  0,
+  0,
+  -6,
+  0,
+  1,
+  0,
+  -6,
+  0,
+  0
+)
+twist(M, T, W, dat_1_16chrd, MAIN_COLOR, 0, 0, 0, 0, 6)
+stretch(M, T, W, dat_1_16chrd, MAIN_COLOR, 0, 0, 0, 6, 1, -6)
+
+stretch(M, T, W, dat_1_16chrd, MAIN_COLOR, 0, 1, 0, 6, -1, 6)
+stretch(M, T, W, dat_1_16chrd, MAIN_COLOR, 0, 1, 0, -6, -1, 6)
+stretch(M, T, W, dat_1_16chrd, MAIN_COLOR, 0, 1, 0, -6, -1, -6)
+ref(
+  M,
+  T,
+  W,
+  dat_1_16chrd,
+  MAIN_COLOR,
+  0,
+  1,
+  0,
+  0,
+  0,
+  -6,
+  0,
+  -1,
+  0,
+  -6,
+  0,
+  0
+)
+ref(
+  M,
+  T,
+  W,
+  dat_1_16chrd,
+  MAIN_COLOR,
+  0,
+  1,
+  0,
+  0,
+  0,
+  6,
+  0,
+  -1,
+  0,
+  -6,
+  0,
+  0
+)
+stretch(M, T, W, dat_1_16chrd, MAIN_COLOR, 0, 1, 0, 6, -1, -6)
+

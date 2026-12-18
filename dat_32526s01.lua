@@ -1,0 +1,387 @@
+local MAIN_COLOR, M, T, W = ...
+-- ~Technic Beam  3 x  5 Bent 90 without Short Face
+-- Name: s\32526s01.dat
+-- Author: Philippe Hurbain [Philo]
+LDRAW_ORG("Subpart") -- UPDATE 2023-02
+-- !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+
+W = BFC_CERTIFY(W, 1)
+
+-- !HISTORY 2020-12-05 [Philo] Subparted from Jonathan P. Brown
+  -- 32526
+-- !HISTORY 2023-04-17 [OrionP] Official Update 2023-02
+
+stretch(M, T, W, dat_2_4cylo, MAIN_COLOR, 0, -10, 0, 9, 20, -9)
+ref(
+  M,
+  T,
+  W,
+  dat_rect2p,
+  MAIN_COLOR,
+  -9,
+  0,
+  40,
+  0,
+  1,
+  0,
+  0,
+  0,
+  10,
+  -40,
+  0,
+  0
+)
+ref(
+  M,
+  T,
+  W,
+  dat_rect2p,
+  MAIN_COLOR,
+  9,
+  0,
+  35.5,
+  0,
+  -1,
+  0,
+  0,
+  0,
+  10,
+  35.5,
+  0,
+  0
+)
+ref(
+  M,
+  T,
+  W,
+  dat_2_4cylo,
+  MAIN_COLOR,
+  40,
+  -10,
+  80,
+  0,
+  0,
+  9,
+  0,
+  20,
+  0,
+  9,
+  0,
+  0
+)
+ref(
+  M,
+  T,
+  W,
+  dat_rect3,
+  MAIN_COLOR,
+  24.5,
+  0,
+  71,
+  0,
+  0,
+  -15.5,
+  10,
+  0,
+  0,
+  0,
+  1,
+  0
+)
+stretch(M, T, W, dat_1_4cylo, MAIN_COLOR, 0, -10, 80, -9, 20, 9)
+placeN(M, T, W, dat_beamhole, MAIN_COLOR, 0, 0, 0)
+placeN(M, T, W, dat_beamhole, MAIN_COLOR, 0, 0, 20)
+placeN(M, T, W, dat_beamhole, MAIN_COLOR, 0, 0, 40)
+placeE(M, T, W, dat_beamhole, MAIN_COLOR, 40, 0, 80)
+ref(
+  M,
+  T,
+  W,
+  dat_npeghole,
+  MAIN_COLOR,
+  10,
+  -10,
+  80,
+  0,
+  0,
+  -1,
+  0,
+  8,
+  0,
+  1,
+  0,
+  0
+)
+ref(
+  M,
+  T,
+  W,
+  dat_npeghole,
+  MAIN_COLOR,
+  10,
+  10,
+  80,
+  0,
+  0,
+  -1,
+  0,
+  -8,
+  0,
+  1,
+  0,
+  0
+)
+stretch(M, T, W, dat_npeghole, MAIN_COLOR, 0, -10, 70, 1, 8, 1)
+stretch(M, T, W, dat_npeghole, MAIN_COLOR, 0, 10, 70, 1, -8, 1)
+twist(M, T, W, dat_1_8ndis, MAIN_COLOR, 20, -10, 80, 0, -9)
+ref(
+  M,
+  T,
+  W,
+  dat_1_8ndis,
+  MAIN_COLOR,
+  20,
+  10,
+  80,
+  0,
+  0,
+  -9,
+  0,
+  -1,
+  0,
+  9,
+  0,
+  0
+)
+ref(
+  M,
+  T,
+  W,
+  dat_1_8ndis,
+  MAIN_COLOR,
+  20,
+  -10,
+  80,
+  0,
+  0,
+  -9,
+  0,
+  1,
+  0,
+  -9,
+  0,
+  0
+)
+ref(
+  M,
+  T,
+  W,
+  dat_1_8ndis,
+  MAIN_COLOR,
+  20,
+  10,
+  80,
+  0,
+  0,
+  -9,
+  0,
+  -1,
+  0,
+  -9,
+  0,
+  0
+)
+stretch(M, T, W, dat_1_8ndis, MAIN_COLOR, 0, -10, 60, 9, 1, 9)
+stretch(M, T, W, dat_1_8ndis, MAIN_COLOR, 0, 10, 60, 9, -1, 9)
+stretch(M, T, W, dat_1_8ndis, MAIN_COLOR, 0, -10, 60, -9, 1, 9)
+stretch(M, T, W, dat_1_8ndis, MAIN_COLOR, 0, 10, 60, -9, -1, 9)
+stretch(M, T, W, dat_1_8ndis, MAIN_COLOR, 0, -10, 80, -9, 1, -9)
+stretch(M, T, W, dat_1_8ndis, MAIN_COLOR, 0, 10, 80, -9, -1, -9)
+ref(
+  M,
+  T,
+  W,
+  dat_1_8ndis,
+  MAIN_COLOR,
+  0,
+  -10,
+  80,
+  0,
+  0,
+  9,
+  0,
+  1,
+  0,
+  9,
+  0,
+  0
+)
+ref(
+  M,
+  T,
+  W,
+  dat_1_8ndis,
+  MAIN_COLOR,
+  0,
+  10,
+  80,
+  0,
+  0,
+  9,
+  0,
+  -1,
+  0,
+  9,
+  0,
+  0
+)
+quad(
+  M,
+  T,
+  W,
+  MAIN_COLOR,
+  11,
+  -10,
+  89,
+  9,
+  -10,
+  89,
+  6.36,
+  -10,
+  86.36,
+  13.6361,
+  -10,
+  86.3639
+)
+quad(
+  M,
+  T,
+  W,
+  MAIN_COLOR,
+  6.36,
+  10,
+  86.36,
+  9,
+  10,
+  89,
+  11,
+  10,
+  89,
+  13.6361,
+  10,
+  86.3639
+)
+quad(
+  M,
+  T,
+  W,
+  MAIN_COLOR,
+  11,
+  10,
+  71,
+  9,
+  10,
+  71,
+  6.36,
+  10,
+  73.64,
+  13.6361,
+  10,
+  73.6361
+)
+quad(
+  M,
+  T,
+  W,
+  MAIN_COLOR,
+  6.36,
+  10,
+  73.64,
+  9,
+  10,
+  71,
+  9,
+  10,
+  69,
+  6.36,
+  10,
+  66.36
+)
+quad(
+  M,
+  T,
+  W,
+  MAIN_COLOR,
+  -6.3639,
+  10,
+  66.3639,
+  -9,
+  10,
+  69,
+  -9,
+  10,
+  71,
+  -6.3639,
+  10,
+  73.6361
+)
+quad(
+  M,
+  T,
+  W,
+  MAIN_COLOR,
+  6.36,
+  -10,
+  66.36,
+  9,
+  -10,
+  69,
+  9,
+  -10,
+  71,
+  6.36,
+  -10,
+  73.64
+)
+quad(
+  M,
+  T,
+  W,
+  MAIN_COLOR,
+  11,
+  -10,
+  71,
+  13.6361,
+  -10,
+  73.6361,
+  6.36,
+  -10,
+  73.64,
+  9,
+  -10,
+  71
+)
+quad(
+  M,
+  T,
+  W,
+  MAIN_COLOR,
+  -9,
+  -10,
+  71,
+  -9,
+  -10,
+  69,
+  -6.3639,
+  -10,
+  66.3639,
+  -6.3639,
+  -10,
+  73.6361
+)
+placeN(M, T, W, dat_connhole, MAIN_COLOR, 0, 0, 60)
+placeN(M, T, W, dat_connhole, MAIN_COLOR, 0, 0, 80)
+placeN(M, T, W, dat_connhole, MAIN_COLOR, 20, 0, 80)
+edge(M, T, 40, -10, 89, 0, -10, 89)
+edge(M, T, 0, 10, 89, 40, 10, 89)
+

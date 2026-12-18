@@ -1,0 +1,247 @@
+local MAIN_COLOR, M, T, W = ...
+-- ~Geekservo handle
+-- Name: s\ef09086handle.dat
+-- Author: Daniel A. Nagy [nagydani]
+LDRAW_ORG("Unofficial_Subpart")
+-- !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+
+W = BFC_CERTIFY(W, 1)
+
+place(M, T, W, dat_connhol3, MAIN_COLOR, 0, 0, 0, 9)
+placeN(M, T, W, dat_stud2, MAIN_COLOR, 0, -10, 0)
+ref(
+  M,
+  T,
+  W,
+  dat_4_4ndis,
+  MAIN_COLOR,
+  -10,
+  0,
+  0,
+  0,
+  1,
+  0,
+  9,
+  0,
+  0,
+  0,
+  0,
+  9
+)
+stretch(
+  M,
+  T,
+  BFC_INVERT(W),
+  dat_box5,
+  MAIN_COLOR,
+  0,
+  14,
+  0,
+  -6,
+  -6,
+  6
+)
+ref(
+  M,
+  T,
+  W,
+  dat_box3u7a,
+  MAIN_COLOR,
+  -1,
+  11.5,
+  10,
+  0,
+  0,
+  9,
+  -2.5,
+  0,
+  0,
+  0,
+  -20,
+  0
+)
+ref(
+  M,
+  T,
+  W,
+  dat_box3u10p,
+  MAIN_COLOR,
+  -1,
+  0,
+  -9,
+  0,
+  0,
+  9,
+  -9,
+  0,
+  0,
+  0,
+  -1,
+  0
+)
+stretch(M, T, W, dat_box4_7a, MAIN_COLOR, -1, -9, 0, 9, -1, -10)
+quad(
+  M,
+  T,
+  W,
+  MAIN_COLOR,
+  -10,
+  -9,
+  10,
+  -10,
+  9,
+  10,
+  -10,
+  9,
+  9,
+  -10,
+  -9,
+  9
+)
+ref(
+  M,
+  T,
+  W,
+  dat_4_4ndis,
+  MAIN_COLOR,
+  8,
+  0,
+  0,
+  0,
+  -1,
+  0,
+  6,
+  0,
+  0,
+  0,
+  0,
+  -6
+)
+quad(
+  M,
+  T,
+  W,
+  MAIN_COLOR,
+  8,
+  9,
+  10,
+  8,
+  -9,
+  10,
+  8,
+  -9,
+  6,
+  8,
+  9,
+  6
+)
+quad(
+  M,
+  T,
+  W,
+  MAIN_COLOR,
+  8,
+  9,
+  -6,
+  8,
+  -9,
+  -6,
+  8,
+  -9,
+  -9,
+  8,
+  9,
+  -9
+)
+quad(M, T, W, MAIN_COLOR, 8, 9, -6, 8, 9, 6, 8, 6, 6, 8, 6, -6)
+quad(
+  M,
+  T,
+  W,
+  MAIN_COLOR,
+  8,
+  -6,
+  -6,
+  8,
+  -6,
+  6,
+  8,
+  -9,
+  6,
+  8,
+  -9,
+  -6
+)
+quad(
+  M,
+  T,
+  W,
+  MAIN_COLOR,
+  6,
+  14,
+  -6,
+  6,
+  14,
+  6,
+  8,
+  14,
+  10,
+  8,
+  14,
+  -10
+)
+quad(
+  M,
+  T,
+  W,
+  MAIN_COLOR,
+  8,
+  14,
+  10,
+  6,
+  14,
+  6,
+  -6,
+  14,
+  6,
+  -10,
+  14,
+  10
+)
+quad(
+  M,
+  T,
+  W,
+  MAIN_COLOR,
+  -10,
+  14,
+  10,
+  -6,
+  14,
+  6,
+  -6,
+  14,
+  -6,
+  -10,
+  14,
+  -10
+)
+quad(
+  M,
+  T,
+  W,
+  MAIN_COLOR,
+  -10,
+  14,
+  -10,
+  -6,
+  14,
+  -6,
+  6,
+  14,
+  -6,
+  8,
+  14,
+  -10
+)
+

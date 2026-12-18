@@ -1,0 +1,239 @@
+local MAIN_COLOR, M, T, W = ...
+-- ~PCB Jumper pin
+-- Name: s\jumperpin.dat
+-- Author: Daniel A. Nagy [nagydani]
+LDRAW_ORG("Unofficial_Subpart")
+-- !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+
+W = BFC_CERTIFY(W, 1)
+
+stretch(
+  M,
+  T,
+  W,
+  dat_1_4cylc,
+  MAIN_COLOR,
+  2,
+  0,
+  2,
+  1.175,
+  -6.35,
+  1.175
+)
+stretch(
+  M,
+  T,
+  W,
+  dat_1_4disc,
+  MAIN_COLOR,
+  2,
+  -6.35,
+  2,
+  1.175,
+  1,
+  1.175
+)
+stretch(
+  M,
+  T,
+  W,
+  dat_1_4cylc,
+  MAIN_COLOR,
+  2,
+  0,
+  -2,
+  1.175,
+  -6.35,
+  -1.175
+)
+stretch(
+  M,
+  T,
+  W,
+  dat_1_4disc,
+  MAIN_COLOR,
+  2,
+  -6.35,
+  -2,
+  1.175,
+  1,
+  -1.175
+)
+stretch(
+  M,
+  T,
+  W,
+  dat_1_4cylc,
+  MAIN_COLOR,
+  -2,
+  0,
+  2,
+  -1.175,
+  -6.35,
+  1.175
+)
+stretch(
+  M,
+  T,
+  W,
+  dat_1_4disc,
+  MAIN_COLOR,
+  -2,
+  -6.35,
+  2,
+  -1.175,
+  1,
+  1.175
+)
+stretch(
+  M,
+  T,
+  W,
+  dat_1_4cylc,
+  MAIN_COLOR,
+  -2,
+  0,
+  -2,
+  -1.175,
+  -6.35,
+  -1.175
+)
+stretch(
+  M,
+  T,
+  W,
+  dat_1_4disc,
+  MAIN_COLOR,
+  -2,
+  -6.35,
+  -2,
+  -1.175,
+  1,
+  -1.175
+)
+ref(
+  M,
+  T,
+  W,
+  dat_box3u10p,
+  MAIN_COLOR,
+  -2,
+  -3.175,
+  0,
+  0,
+  -1.175,
+  0,
+  0,
+  0,
+  3.175,
+  2,
+  0,
+  0
+)
+ref(
+  M,
+  T,
+  W,
+  dat_box3u10p,
+  MAIN_COLOR,
+  0,
+  -3.175,
+  2,
+  2,
+  0,
+  0,
+  0,
+  0,
+  3.175,
+  0,
+  1.175,
+  0
+)
+ref(
+  M,
+  T,
+  W,
+  dat_box3u10p,
+  MAIN_COLOR,
+  2,
+  -3.175,
+  0,
+  0,
+  1.175,
+  0,
+  0,
+  0,
+  3.175,
+  -2,
+  0,
+  0
+)
+ref(
+  M,
+  T,
+  W,
+  dat_box3u10p,
+  MAIN_COLOR,
+  0,
+  -3.175,
+  -2,
+  -2,
+  0,
+  0,
+  0,
+  0,
+  3.175,
+  0,
+  -1.175,
+  0
+)
+quad(
+  M,
+  T,
+  W,
+  MAIN_COLOR,
+  -2,
+  0,
+  -2,
+  -2,
+  0,
+  2,
+  2,
+  0,
+  2,
+  2,
+  0,
+  -2
+)
+quad(
+  M,
+  T,
+  W,
+  MAIN_COLOR,
+  -2,
+  -6.35,
+  -2,
+  2,
+  -6.35,
+  -2,
+  2,
+  -6.35,
+  2,
+  -2,
+  -6.35,
+  2
+)
+stretch(
+  M,
+  T,
+  W,
+  dat_box5,
+  Metallic_Silver,
+  0,
+  -6.35,
+  0,
+  0.75,
+  -14,
+  -0.75
+)
+
