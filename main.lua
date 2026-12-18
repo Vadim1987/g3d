@@ -11,6 +11,7 @@ require("linalg")
 require("ldraw")
 
 local g3d = require("g3d")
+local ldraw_files = require("ldraw_files")
 local ldraw_verts = require("ldraw_verts")
 
 -- The transpiled LDraw files: primitives, parts with their
@@ -35,9 +36,9 @@ local PARTS = {
   "dat_3003s02"
 }
 
-ldraw_verts.load(PRIMITIVES)
-ldraw_verts.load(PARTS)
-ldraw_verts.load({ "ldr_pyramid" })
+ldraw_files.load(PRIMITIVES)
+ldraw_files.load(PARTS)
+ldraw_files.load({ "ldr_pyramid" })
 
 -- Where the pyramid stands: ahead of the camera, below its eye
 local PYRAMID = {
@@ -46,12 +47,18 @@ local PYRAMID = {
   -4
 }
 
+local UNTURNED = Mat.unit(3)
 local pyramid_verts = ldraw_verts.build(
   "ldr_pyramid",
-  "Light_Grey"
+  compy.ldraw.Light_Grey,
+  UNTURNED
 )
 local pyramid = g3d.newModel(pyramid_verts, nil, PYRAMID)
-local brick_verts = ldraw_verts.build("dat_3003", "Green")
+local brick_verts = ldraw_verts.build(
+  "dat_3003",
+  compy.ldraw.Green,
+  UNTURNED
+)
 local brick = g3d.newModel(brick_verts)
 local stars = g3d.newModel(
   g3d.loadObj("sphere.obj"),

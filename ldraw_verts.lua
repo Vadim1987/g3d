@@ -3,14 +3,8 @@
 -- passes of the transpiler's edgetest, it is a pass: its
 -- callbacks go into compy.ldraw. Triangles and quads become
 -- vertices; lines, edges and meta commands are skipped.
--- The transpiler's runtime is loaded first, as main.lua does.
 
 local vectors = require("g3d_vectors")
-
-local step_t = compy.ldraw.step_t
-local orthogonal_m = compy.ldraw.orthogonal_m
-local twist_m = compy.ldraw.twist_m
-local ref_m = compy.ldraw.ref_m
 
 -- LDraw units to g3d units: a stud is 20 LDU wide
 local LDU = 1 / 20
@@ -131,38 +125,13 @@ function VERTS_CALLBACKS.quad(M, T, W, q, ...)
   addTriangle(q, p[1], p[3], p[4])
 end
 
--- Placements, as in edgetest's draw pass: each runs the
--- subfile in its own frame, q being its colour
-
-function VERTS_CALLBACKS.placeN(M, T, W, sub, q, x, y, z)
-  sub(q, M, step_t(M, T, x, y, z), W)
+-- Placements run the subfile in its own frame
+local function enter(sub, q, M, T, W)
+  sub(q, M, T, W)
 end
 
-function VERTS_CALLBACKS.place(M, T, W, sub, q, x, y, z, i)
-  sub(q, orthogonal_m(i):mul(M), step_t(M, T, x, y, z), W)
-end
-
-function VERTS_CALLBACKS.stretch(M, T, W, sub, q, x, y, z, ...)
-  sub(q, Mat.diag(...):mul(M), step_t(M, T, x, y, z), W)
-end
-
-function VERTS_CALLBACKS.twist(M, T, W, sub, q, x, y, z, ...)
-  sub(q, twist_m(...):mul(M), step_t(M, T, x, y, z), W)
-end
-
-function VERTS_CALLBACKS.ref(M, T, W, sub, q, x, y, z, ...)
-  sub(q, ref_m(...):mul(M), step_t(M, T, x, y, z), W)
-end
-
--- A placement with the orthogonal base i
-local function placeWith(i)
-  return function(M, T, W, sub, q, x, y, z)
-    VERTS_CALLBACKS.place(M, T, W, sub, q, x, y, z, i)
-  end
-end
-
-for name, i in pairs(INDEXED_PLACEMENTS) do
-  VERTS_CALLBACKS[name] = placeWith(i)
+for name, callback in pairs(compy.ldraw.placements(enter)) do
+  VERTS_CALLBACKS[name] = callback
 end
 
 local function ignoreAll(names)
@@ -180,34 +149,17 @@ for name in pairs(BFC_DEFAULTS) do
   VERTS_CALLBACKS[name] = ignore
 end
 
-setmetatable(compy.ldraw, { __index = VERTS_CALLBACKS })
-
--- The colours, by name, where the chunks look them up
-for name, colour in pairs(loadtable("ldraw_colors.lua")) do
-  compy.ldraw[name] = colour
-end
+-- compy.ldraw's metatable while this pass runs
+local VERTS_PASS = { __index = VERTS_CALLBACKS }
 
 local ldraw_verts = { }
 
--- Loads transpiled files into compy.ldraw, each by its name
--- without ".lua"
-function ldraw_verts.load(names)
-  for _, name in ipairs(names) do
-    local chunk = loadfile(name .. ".lua")
-    setfenv(chunk, compy.ldraw)
-    compy.ldraw[name] = chunk
-  end
-end
-
--- Runs a loaded file in the colour named and returns its
--- triangles' vertices, three by three
-function ldraw_verts.build(name, colour)
+-- Runs a loaded file in the colour given, turned by M, and
+-- returns its triangles' vertices, three by three
+function ldraw_verts.build(name, colour, M)
+  setmetatable(compy.ldraw, VERTS_PASS)
   verts = { }
-  compy.ldraw[name](
-    compy.ldraw[colour],
-    Mat.unit(3),
-    Vec.d3(0, 0, 0)
-  )
+  compy.ldraw[name](colour, M, Vec.d3(0, 0, 0))
   return verts
 end
 
