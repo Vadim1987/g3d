@@ -8,6 +8,7 @@
 local vectors = require("g3d_vectors")
 
 local step_t = compy.ldraw.step_t
+local orthogonal_m = compy.ldraw.orthogonal_m
 local twist_m = compy.ldraw.twist_m
 local ref_m = compy.ldraw.ref_m
 
@@ -138,7 +139,7 @@ function VERTS_CALLBACKS.placeN(M, T, W, sub, q, x, y, z)
 end
 
 function VERTS_CALLBACKS.place(M, T, W, sub, q, x, y, z, i)
-  sub(q, M:orthogonal3(i), step_t(M, T, x, y, z), W)
+  sub(q, orthogonal_m(i):mul(M), step_t(M, T, x, y, z), W)
 end
 
 function VERTS_CALLBACKS.stretch(M, T, W, sub, q, x, y, z, ...)
