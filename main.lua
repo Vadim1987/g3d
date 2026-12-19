@@ -73,16 +73,93 @@ local MID_X, MID_Y, MID_Z = -3, 3.5, 4
 
 g3d.camera.lookAt(EYE_X, EYE_Y, EYE_Z, MID_X, MID_Y, MID_Z)
 
--- How many steps each arrow key moves
-local STEP_KEYS = {
-  left = -1,
-  right = 1
+-- What the controls do to the current step. It stays between
+-- the first step and the last.
+function firstStep()
+  current = 1
+end
+
+function prevStep()
+  current = math.max(1, current - 1)
+end
+
+function nextStep()
+  current = math.min(steps, current + 1)
+end
+
+function lastStep()
+  current = steps
+end
+
+-- The arrow keys work like the < and > controls
+local KEYS = {
+  left = prevStep,
+  right = nextStep
 }
 
 function love.keypressed(key)
-  local move = STEP_KEYS[key]
-  if move then
-    current = math.max(1, math.min(steps, current + move))
+  local go = KEYS[key]
+  if go then
+    go()
+  end
+end
+
+-- The gap between the screen's edges and what is drawn on it,
+-- and the height of a line of Compy's font
+local MARGIN = 8
+local LINE = gfx.getFont():getHeight()
+
+-- A control's size, how far down the screen the controls are,
+-- and where their labels go
+local CONTROL_W = 64
+local CONTROL_H = 40
+local CONTROL_Y = (gfx.getHeight() - MARGIN) - CONTROL_H
+local LABEL_Y = CONTROL_Y + (CONTROL_H - LINE) / 2
+
+-- The controls, left to right along the bottom of the screen
+local CONTROLS = { }
+
+-- Adds a control to the right of the others
+function addControl(go, label)
+  local x = MARGIN + #CONTROLS * (CONTROL_W + MARGIN)
+  table.insert(CONTROLS, {
+    go = go,
+    label = label,
+    x = x
+  })
+end
+
+addControl(firstStep, "|<")
+addControl(prevStep, "<")
+addControl(nextStep, ">")
+addControl(lastStep, ">|")
+
+-- Whether the point x, y is on the control
+function isOn(control, x, y)
+  local dx, dy = x - control.x, y - CONTROL_Y
+  local across = 0 <= dx and dx < CONTROL_W
+  local down = 0 <= dy and dy < CONTROL_H
+  return across and down
+end
+
+-- The control under the point x, y, if there is one
+function controlAt(x, y)
+  for _, control in ipairs(CONTROLS) do
+    if isOn(control, x, y) then
+      return control
+    end
+  end
+end
+
+-- The mouse button that presses controls
+local LEFT_BUTTON = 1
+
+function love.mousepressed(x, y, button)
+  if button == LEFT_BUTTON then
+    local control = controlAt(x, y)
+    if control then
+      control.go()
+    end
   end
 end
 
@@ -118,10 +195,12 @@ function drawScene()
   gfx.setCanvas()
 end
 
--- The text's distance from the screen's corner, and the height
--- of a line of Compy's font
-local MARGIN = 8
-local LINE = gfx.getFont():getHeight()
+-- Draws a control: a frame with its label in the middle
+function drawControl(control)
+  local x = control.x
+  gfx.rectangle("line", x, CONTROL_Y, CONTROL_W, CONTROL_H)
+  gfx.printf(control.label, x, LABEL_Y, CONTROL_W, "center")
+end
 
 function love.draw()
   drawScene()
@@ -131,4 +210,7 @@ function love.draw()
   gfx.print(step_text, MARGIN, MARGIN)
   local fps_text = love.timer.getFPS() .. " FPS"
   gfx.print(fps_text, MARGIN, MARGIN + LINE)
+  for _, control in ipairs(CONTROLS) do
+    drawControl(control)
+  end
 end
