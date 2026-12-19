@@ -7,8 +7,10 @@ groverburger's 3D engine (g3d) simplifies [LÖVE](http://love2d.org)'s 3d capabi
 This fork is a Compy project. All files are in one folder,
 the engine files are named `g3d_*`, and the code can be edited
 in the built-in editor. On this branch `main.lua` shows
-building instructions for the LDraw model `ef08217_05`, step
-by step. The left and right arrows change the step.
+building instructions for the LDraw model `ef08217_05`. Each
+page shows the model after one step, and a submodel gets pages
+of its own. The controls at the bottom and the arrow keys
+change the page.
 
 The model is LDraw files made into Lua by the LDraw to Lua
 transpiler. They run in the transpiler's runtime, `ldraw.lua`
@@ -17,8 +19,11 @@ over them. `ldraw_parts.lua` lists the placements of the model
 and its submodels, with the step of each.
 `ldraw_verts.lua` gives the triangles and quads of a part as a
 vertex table, like `g3d_objloader.lua` does for .obj files.
-Each part is built once for each colour and drawn with the
-matrix of each placement. `ldraw.frag` shades the faces by
+`ldraw_model.lua` builds models from them for g3d: the model of
+a file in its own frame, with its parts and steps, the camera's
+view of it, and the drawing of its parts. Parts of the same
+file and colour share one shape, drawn with each part's
+matrix. `ldraw.frag` shades the faces by
 their angle to a fixed light. `ldraw.lua`, `linalg.lua` and
 `ldraw_colors.lua` come from the transpiler unchanged.
 
@@ -34,7 +39,8 @@ the LDraw parts library of ldraw.org, update 2026-09.
 
 Compy's screen has no depth buffer, so the scene is drawn into
 a canvas with one. Compy also sets its own drawing colour, so
-`main.lua` sets white before drawing. Collisions are removed.
+`ldraw_model.lua` sets white before drawing. Collisions are
+removed.
 
 ## Features
 
