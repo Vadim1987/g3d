@@ -8,16 +8,23 @@ end
 
 local ldraw_files = { }
 
--- The name of each loaded file, by its chunk
+-- The name of each loaded file, by its function
 ldraw_files.names = { }
 
--- Loads files, each by its name without ".lua"
-function ldraw_files.load(names)
-  for _, name in ipairs(names) do
-    local chunk = loadfile(name .. ".lua")
+-- Loads bundles of transpiled files, each by its name without
+-- ".lua". A bundle holds each of its files as a function of the
+-- file's name, and runs in compy.ldraw, where it defines them.
+function ldraw_files.load(bundles)
+  for _, bundle in ipairs(bundles) do
+    local chunk = loadfile(bundle .. ".lua")
     setfenv(chunk, compy.ldraw)
-    compy.ldraw[name] = chunk
-    ldraw_files.names[chunk] = name
+    chunk()
+  end
+  for name, value in pairs(compy.ldraw) do
+    local transpiled = name:find("^dat_") or name:find("^ldr_")
+    if transpiled then
+      ldraw_files.names[value] = name
+    end
   end
 end
 

@@ -1,3 +1,52 @@
+ldr_Pushrod = function(...)
+local MAIN_COLOR, M, T, W = ...
+--
+-- Name: Pushrod.ldr
+-- Author:
+place(M, T, W, dat_32525, Lime, -19, 0, -100, 10)
+placeN(M, T, W, dat_3673, Light_Grey, -29, 0, -200)
+placeN(M, T, W, dat_3673, Light_Grey, -9, 0, 0)
+end
+
+ldr_RingbitHolder = function(...)
+local MAIN_COLOR, M, T, W = ...
+--
+-- Name: RingbitHolder.ldr
+-- Author:
+place(M, T, W, dat_40490, Lime, -19, 1, 0, 9)
+placeN(M, T, W, dat_2780, Black, -9, 1, -80)
+placeN(M, T, W, dat_2780, Black, -9, 1, 80)
+placeN(M, T, W, dat_2780, Black, -29, 1, 40)
+placeN(M, T, W, dat_2780, Black, -29, 1, -40)
+place(
+  M,
+  T,
+  W,
+  dat_ef03423microbit,
+  Bright_Green,
+  -29,
+  1,
+  -1,
+  37
+)
+end
+
+ldr_Wipers = function(...)
+local MAIN_COLOR, M, T, W = ...
+--
+-- Name: Wipers.ldr
+-- Author:
+placeN(M, T, W, dat_3673, Light_Grey, -150, -10, 60)
+placeN(M, T, W, dat_3673, Light_Grey, -150, -10, -140)
+place(M, T, W, dat_41239, White, -160, -130, 60, 32)
+place(M, T, W, dat_41239, White, -160, -130, -140, 32)
+STEP()
+placeN(M, T, W, dat_3673, Light_Grey, -150, -90, -140)
+placeN(M, T, W, dat_3673, Light_Grey, -150, -90, 60)
+place(M, T, W, dat_32525, Lime, -140, -90, -40, 10)
+end
+
+ldr_ef08217_05 = function(...)
 local MAIN_COLOR, M, T, W = ...
 --
 -- Name: New Model.ldr
@@ -173,3 +222,4 @@ ref(
 )
 STEP()
 placeN(M, T, W, ldr_Wipers, Light_Grey, 0, 0, 0)
+end

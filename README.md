@@ -6,41 +6,35 @@ groverburger's 3D engine (g3d) simplifies [LÖVE](http://love2d.org)'s 3d capabi
 
 This fork is a Compy project. All files are in one folder,
 the engine files are named `g3d_*`, and the code can be edited
-in the built-in editor. Copy the files into a project folder
-and run it: `main.lua` is a LEGO demo, a pyramid with a brick
-going round it, and shows the FPS in the top left corner.
+in the built-in editor. On this branch `main.lua` shows
+building instructions for the LDraw model `ef08217_05`, step
+by step. The left and right arrows change the step.
 
-The models are LDraw files made into Lua by the LDraw to Lua
-transpiler (`dat_*.lua`, `ldr_*.lua`). They run in the
-transpiler's runtime, `ldraw.lua` with `linalg.lua`, like its
-edgetest project. `ldraw_verts.lua` is one more pass over them:
-it gives their triangles and quads as a vertex table, like
-`g3d_objloader.lua` does for .obj files, and skips lines and
-meta commands. Each face is shaded by its angle to a fixed
-light, so the bricks' shapes show without a lighting shader.
-`ldraw.lua`, `linalg.lua` and `ldraw_colors.lua` come from the
-transpiler unchanged.
+The model is LDraw files made into Lua by the LDraw to Lua
+transpiler. They run in the transpiler's runtime, `ldraw.lua`
+with `linalg.lua`, like its edgetest project. Two passes go
+over them. `ldraw_parts.lua` lists the placements of the model
+and its submodels, with the step of each.
+`ldraw_verts.lua` gives the triangles and quads of a part as a
+vertex table, like `g3d_objloader.lua` does for .obj files.
+Each part is built once for each colour and drawn with the
+matrix of each placement. `ldraw.frag` shades the faces by
+their angle to a fixed light. `ldraw.lua`, `linalg.lua` and
+`ldraw_colors.lua` come from the transpiler unchanged.
 
-`dat_*.lua` and `ldr_*.lua` are made from these files of the
-LDraw parts library from ldraw.org, update 2026-09, each with
-`lua ldraw_transpile.lua FILE OUT.lua`:
-`p/stud.dat`, `p/stud4.dat`, `p/4-4edge.dat`, `p/4-4cyli.dat`,
-`p/4-4ring3.dat`, `p/4-4disc.dat`, `p/box5.dat`,
-`p/box3u2p.dat`, `p/stug-2x2.dat`, `parts/3001.dat`,
-`parts/s/3001s01.dat`, `parts/3003.dat`, `parts/s/3003s01.dat`,
-`parts/s/3003s02.dat` and `models/pyramid.ldr`.
-
-`ldr_ef08217_05.lua` and the files it uses are made the same way
-from `models/ef08217_05.ldr` of
+The transpiled files are in three bundles: `primitives.lua`
+for the files of `p/`, `parts.lua` for those of `parts/` and
+`ef08217_05.lua` for the model and its submodels. In a bundle
+each file is a function named after the file. The bundles are
+made by the transpiler at commit abaa5f7 from
+`models/ef08217_05.ldr` of
 [elecfreaks_ldraw](https://github.com/nagydani/elecfreaks_ldraw)
-at commit fc1ae64, with its parts and the same LDraw library.
-Its submodels, `ldr_Pushrod.lua`, `ldr_RingbitHolder.lua` and
-`ldr_Wipers.lua`, come from the model's own file.
+at commit fc1ae64, with the parts it uses from there and from
+the LDraw parts library of ldraw.org, update 2026-09.
 
-Compy's screen has no depth buffer, so the demo draws the
-scene into its own canvas with one. Compy also hands the
-program its own drawing colour, so the demo sets white before
-drawing. Collisions are removed.
+Compy's screen has no depth buffer, so the scene is drawn into
+a canvas with one. Compy also sets its own drawing colour, so
+`main.lua` sets white before drawing. Collisions are removed.
 
 ## Features
 

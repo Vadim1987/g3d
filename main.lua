@@ -1,8 +1,6 @@
--- written by groverbuger for g3d
--- MIT license
-
--- LEGO demo: a pyramid and a brick going round it. WASD to
--- move, space up, left shift down, mouse to look around
+-- Build instructions for an LDraw model: the model as it stands
+-- after the current step. The left and right arrows go back
+-- and forth through the steps.
 
 -- The transpiler's runtime, loaded as its edgetest does, with
 -- the matrix comparison tolerance of the LDraw spec
@@ -13,70 +11,81 @@ require("ldraw")
 local g3d = require("g3d")
 local ldraw_files = require("ldraw_files")
 local ldraw_verts = require("ldraw_verts")
+local ldraw_parts = require("ldraw_parts")
 local ldraw_shader = require("ldraw_shader")
 
--- The transpiled LDraw files: primitives, parts with their
--- subparts, and the model
-local PRIMITIVES = {
-  "dat_stud",
-  "dat_stud4",
-  "dat_4_4edge",
-  "dat_4_4cyli",
-  "dat_4_4ring3",
-  "dat_4_4disc",
-  "dat_box5",
-  "dat_box3u2p",
-  "dat_stug_2x2"
-}
+local MODEL = "ldr_ef08217_05"
 
-local PARTS = {
-  "dat_3001",
-  "dat_3001s01",
-  "dat_3003",
-  "dat_3003s01",
-  "dat_3003s02"
-}
+ldraw_files.load({
+  "primitives",
+  "parts",
+  "ef08217_05"
+})
 
-ldraw_files.load(PRIMITIVES)
-ldraw_files.load(PARTS)
-ldraw_files.load({ "ldr_pyramid" })
+-- One g3d model for each part file and colour, built once
+local shapes = { }
 
--- Where the pyramid stands: ahead of the camera, below its eye
-local PYRAMID = {
-  12,
-  0,
-  -4
-}
+function shapeOf(file, colour)
+  local key = file .. " " .. colour.code
+  if not shapes[key] then
+    shapes[key] = g3d.newModel(ldraw_verts.build(file, colour))
+  end
+  return shapes[key]
+end
 
-local UNTURNED = Mat.unit(3)
-local pyramid_verts = ldraw_verts.build(
-  "ldr_pyramid",
-  compy.ldraw.Light_Grey,
-  UNTURNED
-)
-local pyramid = g3d.newModel(pyramid_verts, nil, PYRAMID)
-local brick_verts = ldraw_verts.build(
-  "dat_3003",
-  compy.ldraw.Green,
-  UNTURNED
-)
-local brick = g3d.newModel(brick_verts)
-local stars = g3d.newModel(
-  g3d.loadObj("sphere.obj"),
-  "starfield.png",
-  nil,
-  nil,
-  500
+-- The step of the main model a placement comes in: its own, or
+-- that of the submodel the main model places it in
+function stepIn(placement)
+  while placement.within do
+    placement = placement.within
+  end
+  return placement.step
+end
+
+-- The parts of the model, each with its shape, its matrix and
+-- the step it comes in, and the number of steps
+local parts = { }
+local steps = 1
+local placements = ldraw_parts.list(
+  MODEL,
+  compy.ldraw.Light_Grey
 )
 
--- The brick's orbit round the pyramid: its radius, and how
--- high above the pyramid's base it goes
-local ORBIT = 7
+for _, placement in ipairs(placements) do
+  if placement.file:find("^dat_") then
+    local step = stepIn(placement)
+    steps = math.max(steps, step)
+    table.insert(parts, {
+      shape = shapeOf(placement.file, placement.colour),
+      matrix = placement.matrix,
+      step = step
+    })
+  end
+end
 
-local ORBIT_HEIGHT = 2
+local current = 1
 
--- Compy's screen has no depth buffer, so the scene is drawn
--- into a canvas that has one, then the canvas to the screen
+-- The camera stands in front of the model, on the left and
+-- above it
+local EYE_X, EYE_Y, EYE_Z = -17, -9, 12
+-- and looks at the model's middle
+local MID_X, MID_Y, MID_Z = -3, 3.5, 4
+
+g3d.camera.lookAt(EYE_X, EYE_Y, EYE_Z, MID_X, MID_Y, MID_Z)
+
+-- How many steps each arrow key moves
+local STEP_KEYS = {
+  left = -1,
+  right = 1
+}
+
+function love.keypressed(key)
+  local move = STEP_KEYS[key]
+  if move then
+    current = math.max(1, math.min(steps, current + move))
+  end
+end
+
 local scene = gfx.newCanvas()
 
 local SCENE = {
@@ -84,39 +93,42 @@ local SCENE = {
   depth = true
 }
 
-local timer = 0
-
-function love.update(dt)
-  timer = timer + dt
-  local center = pyramid.translation
-  local x = center[1] + math.cos(timer) * ORBIT
-  local y = center[2] + math.sin(timer) * ORBIT
-  brick:setTranslation(x, y, center[3] + ORBIT_HEIGHT)
-  brick:setRotation(timer, timer / 2, 0)
-  g3d.camera.firstPersonMovement(dt)
+-- Draws the parts placed up to the current step. Parts of the
+-- same file and colour share one shape, drawn with each part's
+-- matrix.
+function drawParts()
+  for _, part in ipairs(parts) do
+    if part.step <= current then
+      part.shape.matrix = part.matrix
+      part.shape:draw(ldraw_shader)
+    end
+  end
 end
 
---- Draws the models with depth testing
-local function drawScene()
+-- Draws the scene with depth testing
+function drawScene()
   gfx.setCanvas(SCENE)
-  gfx.clear(0, 0, 0)
-  -- Compy hands the program its own colour; bright white
-  -- draws the textures as they are
+  gfx.clear(Color[Color.white])
+  -- Compy sets its own drawing colour. Bright white leaves the
+  -- parts' colours unchanged.
   gfx.setColor(Color[Color.white + Color.bright])
   gfx.setDepthMode("lequal", true)
-  pyramid:draw(ldraw_shader)
-  brick:draw(ldraw_shader)
-  stars:draw()
+  drawParts()
   gfx.setDepthMode()
   gfx.setCanvas()
 end
 
+-- The text's distance from the screen's corner, and the height
+-- of a line of Compy's font
+local MARGIN = 8
+local LINE = gfx.getFont():getHeight()
+
 function love.draw()
   drawScene()
   gfx.draw(scene)
-  gfx.print(love.timer.getFPS() .. " FPS", 8, 8)
-end
-
-function love.mousemoved(x, y, dx, dy)
-  g3d.camera.firstPersonLook(dx, dy)
+  gfx.setColor(Color[Color.black])
+  local step_text = "Step " .. current .. " of " .. steps
+  gfx.print(step_text, MARGIN, MARGIN)
+  local fps_text = love.timer.getFPS() .. " FPS"
+  gfx.print(fps_text, MARGIN, MARGIN + LINE)
 end

@@ -123,12 +123,12 @@ local VERTS_PASS = { __index = VERTS_CALLBACKS }
 
 local ldraw_verts = { }
 
--- Runs a loaded file in the colour given, turned by M, and
+-- Runs a loaded file in the colour given, in its own frame, and
 -- returns its triangles' vertices, three by three
-function ldraw_verts.build(name, colour, M)
+function ldraw_verts.build(name, colour)
   setmetatable(compy.ldraw, VERTS_PASS)
   verts = { }
-  compy.ldraw[name](colour, M, Vec.d3(0, 0, 0))
+  compy.ldraw[name](colour, Mat.unit(3), Vec.d3(0, 0, 0))
   return verts
 end
 
