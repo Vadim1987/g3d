@@ -147,14 +147,22 @@ end
 
 addPages(MODEL, compy.ldraw.Light_Grey, 0)
 
--- The page shown
+-- The page shown, the model the camera is on, and the centre
+-- that model turns around
 local current
+local viewed
+local centre
 
--- Shows the page of the index, with the camera on its model
+-- Shows the page of the index. On a page of another model the
+-- camera goes to its view of that model, which turns around
+-- its origin.
 function showPage(index)
   current = index
   local model = pages[index].model
-  ldraw_model.aim(model.middle, model.eye)
+  if model ~= viewed then
+    viewed, centre = model, ldraw_model.ORIGIN
+    ldraw_model.aim(model.middle, model.eye)
+  end
 end
 
 showPage(1)
@@ -278,8 +286,46 @@ function toggle(item)
   end
 end
 
+-- Whether the page shows the part: whether the part comes in
+-- the page's step or before it
+function isShown(part, page)
+  return part.top.step <= page.step
+end
+
+-- The parts the page shows
+function shownParts(page)
+  local parts = { }
+  for _, part in ipairs(page.model.parts) do
+    if isShown(part, page) then
+      table.insert(parts, part)
+    end
+  end
+  return parts
+end
+
+-- The point of a part that the mouse drags, and whether the
+-- mouse turns the model
+local grip
+local turning = false
+
+-- A press on the model at x, y. On a part it makes the part's
+-- origin the centre the model turns around, and grips the
+-- point it hit. Anywhere else it stops all highlighting.
+function pressModel(x, y)
+  local parts = shownParts(pages[current])
+  local part, point = ldraw_model.pick(
+    parts,
+    ldraw_model.ray(x, y)
+  )
+  if part then
+    centre, grip = ldraw_model.originOf(part), point
+  else
+    highlighted = { }
+  end
+end
+
 -- A press at x, y presses the control there or toggles the
--- item there. Anywhere else it stops all highlighting.
+-- item there, or else is a press on the model
 function press(x, y)
   local control, item = controlAt(x, y), itemAt(x, y)
   if control then
@@ -287,17 +333,62 @@ function press(x, y)
   elseif item then
     toggle(item)
   else
-    highlighted = { }
+    pressModel(x, y)
   end
 end
 
--- The mouse button that presses controls and cells
+-- The mouse buttons
 local LEFT_BUTTON = 1
+local RIGHT_BUTTON = 2
 
+-- Whether a press of the button turns the model: the right
+-- button does, and the left one with Shift
+function turnsModel(button)
+  local shift = love.keyboard.isDown("lshift", "rshift")
+  local with_shift = button == LEFT_BUTTON and shift
+  return button == RIGHT_BUTTON or with_shift
+end
+
+-- The right button, or the left one with Shift, starts turning
+-- the model and hides the pointer. The left one alone presses.
 function love.mousepressed(x, y, button)
-  if button == LEFT_BUTTON then
+  if turnsModel(button) then
+    turning = true
+    love.mouse.setRelativeMode(true)
+  elseif button == LEFT_BUTTON then
     press(x, y)
   end
+end
+
+-- How far the model turns for each pixel the mouse moves, in
+-- radians
+local TURN_SPEED = 1 / 200
+
+-- Moving the mouse turns the model, or turns the camera so the
+-- gripped point stays under the pointer
+function love.mousemoved(x, y, dx, dy)
+  if turning then
+    ldraw_model.orbit(
+      centre,
+      -dx * TURN_SPEED,
+      -dy * TURN_SPEED
+    )
+  elseif grip then
+    ldraw_model.turnToward(grip, x, y)
+  end
+end
+
+-- Releasing a mouse button ends dragging and turning
+function love.mousereleased()
+  grip, turning = nil, false
+  love.mouse.setRelativeMode(false)
+end
+
+-- How far the camera moves for each step of the wheel: a stud
+local WHEEL_STEP = 1
+
+function love.wheelmoved(x, y)
+  ldraw_model.advance(y * WHEEL_STEP)
 end
 
 local scene = gfx.newCanvas()
@@ -327,7 +418,7 @@ end
 function drawScene(page)
   ldraw_model.startDrawing(SCENE, page.model.background)
   for _, part in ipairs(page.model.parts) do
-    if part.top.step <= page.step then
+    if isShown(part, page) then
       ldraw_model.drawPart(part)
     end
   end

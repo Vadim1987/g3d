@@ -10,7 +10,11 @@ in the built-in editor. On this branch `main.lua` shows
 building instructions for the LDraw model `ef08217_05`. Each
 page shows the model after one step, and on the right what the
 step adds. A submodel gets pages of its own. The controls at
-the bottom and the arrow keys change the page.
+the bottom and the arrow keys change the page. A click on a
+part makes it the centre the model turns around, and dragging
+it turns the camera so the part stays under the pointer. The
+right button, or the left one with Shift, turns the model, and
+the wheel moves the camera forward and back.
 
 The model is LDraw files made into Lua by the LDraw to Lua
 transpiler. They run in the transpiler's runtime, `ldraw.lua`

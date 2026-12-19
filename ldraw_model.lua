@@ -11,10 +11,26 @@ local ldraw_shader = require("ldraw_shader")
 
 local ldraw_model = { }
 
+-- The screen's size
+local WIDTH, HEIGHT = gfx.getDimensions()
+
+-- The origin, and up, the z axis
+ldraw_model.ORIGIN = {
+  0,
+  0,
+  0
+}
+
+local UP = {
+  0,
+  0,
+  1
+}
+
 -- Half the screen's size
 local HALF_SCREEN = {
-  gfx.getWidth() / 2,
-  gfx.getHeight() / 2
+  WIDTH / 2,
+  HEIGHT / 2
 }
 
 -- Bright white. As the drawing colour it leaves the parts'
@@ -38,19 +54,44 @@ local function widen(low, high, p)
   end
 end
 
+-- The difference, cross product and dot product of the
+-- vectors a and b, and a plus b times the scale
+local function minus(a, b)
+  return {
+    a[1] - b[1],
+    a[2] - b[2],
+    a[3] - b[3]
+  }
+end
+
+local function cross(a, b)
+  return {
+    a[2] * b[3] - a[3] * b[2],
+    a[3] * b[1] - a[1] * b[3],
+    a[1] * b[2] - a[2] * b[1]
+  }
+end
+
+local function dot(a, b)
+  return a[1] * b[1] + a[2] * b[2] + a[3] * b[3]
+end
+
+local function plus(a, b, scale)
+  return {
+    a[1] + b[1] * scale,
+    a[2] + b[2] * scale,
+    a[3] + b[3] * scale
+  }
+end
+
 -- The distance between the points a and b
 local function distance(a, b)
-  local dx, dy, dz = a[1] - b[1], a[2] - b[2], a[3] - b[3]
-  return vectors.magnitude(dx, dy, dz)
+  return vectors.magnitude(unpack(minus(a, b)))
 end
 
 -- The middle of the box from low to high
 local function middleOf(low, high)
-  local middle = { }
-  for k = 1, 3 do
-    middle[k] = (low[k] + high[k]) / 2
-  end
-  return middle
+  return plus(low, minus(high, low), 1 / 2)
 end
 
 -- The point p placed by the g3d matrix m
@@ -329,6 +370,238 @@ function ldraw_model.drawLines(parts, width)
     gfx.draw(part.shape.lines)
   end
   gfx.setShader()
+end
+
+-- g3d's cross and dot products of vectors given as numbers
+local crossOf, dotOf = vectors.crossProduct, vectors.dotProduct
+
+-- The camera's look, right and up directions, unit vectors.
+-- Up is z, so the camera is never rolled.
+local function cameraAxes()
+  local look = { g3d.camera.getLookVector() }
+  local right = { vectors.normalize(unpack(cross(look, UP))) }
+  return look, right, cross(right, look)
+end
+
+-- How far right and up of the camera's look the screen point
+-- x, y is, one unit ahead
+local function slopes(x, y)
+  local camera = g3d.camera
+  local tan = math.tan(camera.fov / 2)
+  local across = (2 * x / WIDTH - 1) * tan * camera.aspectRatio
+  return across, (1 - 2 * y / HEIGHT) * tan
+end
+
+-- The ray from the camera through the screen point x, y: where
+-- it starts, and its direction, a unit vector
+function ldraw_model.ray(x, y)
+  local look, right, up = cameraAxes()
+  local across, rise = slopes(x, y)
+  local direction = plus(plus(look, right, across), up, rise)
+  return {
+    start = { unpack(g3d.camera.position) },
+    direction = { vectors.normalize(unpack(direction)) }
+  }
+end
+
+-- A triangle at its corner a: the corner, and its two sides
+-- to b and c, as numbers
+local function sides(a, b, c)
+  local ax, ay, az = a[1], a[2], a[3]
+  local ux, uy, uz = b[1] - ax, b[2] - ay, b[3] - az
+  return ax, ay, az, ux, uy, uz, c[1] - ax, c[2] - ay, c[3] - az
+end
+
+-- t, the distance along a ray, if the ray hits the triangle at
+-- the place u, v in it and ahead of its start, or math.huge if
+-- it misses
+local function hitAt(u, v, t)
+  local inside = 0 <= u and 0 <= v and u + v <= 1
+  local hit = inside and 0 < t
+  if hit then
+    return t
+  end
+  return math.huge
+end
+
+-- How far along the ray it hits the triangle a, b, c, or
+-- math.huge if it misses. The ray and the two sides give the
+-- point's place in the triangle, u and v. It works on numbers
+-- alone, as it runs for every triangle of a picked part.
+local function hitTriangle(ray, a, b, c)
+  local ax, ay, az, ux, uy, uz, vx, vy, vz = sides(a, b, c)
+  local dx, dy, dz = unpack(ray.direction)
+  local px, py, pz = crossOf(dx, dy, dz, vx, vy, vz)
+  local det = dotOf(ux, uy, uz, px, py, pz)
+  local o = ray.start
+  local sx, sy, sz = o[1] - ax, o[2] - ay, o[3] - az
+  local qx, qy, qz = crossOf(sx, sy, sz, ux, uy, uz)
+  local u = dotOf(sx, sy, sz, px, py, pz) / det
+  local v = dotOf(dx, dy, dz, qx, qy, qz) / det
+  local t = dotOf(vx, vy, vz, qx, qy, qz) / det
+  return hitAt(u, v, t)
+end
+
+-- A column of the rotation part of the g3d matrix m
+local function column(m, k)
+  return {
+    m[k],
+    m[4 + k],
+    m[8 + k]
+  }
+end
+
+-- The rows of the inverse of the rotation part of the g3d
+-- matrix m: the cross products of its columns, divided by its
+-- determinant
+local function inverseRows(m)
+  local c1, c2, c3 = column(m, 1), column(m, 2), column(m, 3)
+  local r1, r2, r3 = cross(c2, c3), cross(c3, c1), cross(c1, c2)
+  local scale = 1 / dot(c1, r1)
+  return {
+    plus(ldraw_model.ORIGIN, r1, scale),
+    plus(ldraw_model.ORIGIN, r2, scale),
+    plus(ldraw_model.ORIGIN, r3, scale)
+  }
+end
+
+-- The vector v multiplied by the rows of a matrix
+local function byRows(rows, v)
+  return {
+    dot(rows[1], v),
+    dot(rows[2], v),
+    dot(rows[3], v)
+  }
+end
+
+-- The ray in the frame of the part. Its direction is not made
+-- a unit vector again, so the distances along it stay the same.
+local function rayInPart(ray, part)
+  local rows = inverseRows(part.matrix)
+  local from = minus(ray.start, ldraw_model.originOf(part))
+  return {
+    start = byRows(rows, from),
+    direction = byRows(rows, ray.direction)
+  }
+end
+
+-- How far along the ray it hits the part, or math.huge
+local function hitPart(ray, part)
+  local inside = rayInPart(ray, part)
+  local verts = part.shape.model.verts
+  local nearest = math.huge
+  for i = 1, #verts, 3 do
+    local a, b, c = verts[i], verts[i + 1], verts[i + 2]
+    nearest = math.min(nearest, hitTriangle(inside, a, b, c))
+  end
+  return nearest
+end
+
+-- Whether the ray passes through the part's ball, in front of
+-- its start
+local function passesBall(ray, part)
+  local to = minus(part.middle, ray.start)
+  local along = dot(to, ray.direction)
+  local radius = part.shape.radius
+  local near = dot(to, to) - along ^ 2 <= radius ^ 2
+  return near and -radius < along
+end
+
+-- The nearest of the parts that the ray hits, and the point it
+-- hits, or nothing if it hits none. Only parts whose balls the
+-- ray passes through are tried triangle by triangle.
+function ldraw_model.pick(parts, ray)
+  local nearest, picked = math.huge, nil
+  for _, part in ipairs(parts) do
+    if passesBall(ray, part) then
+      local t = hitPart(ray, part)
+      if t < nearest then
+        nearest, picked = t, part
+      end
+    end
+  end
+  if picked then
+    return picked, plus(ray.start, ray.direction, nearest)
+  end
+end
+
+-- The camera's pitch that puts a point under a screen point.
+-- height is the sine of the point's angle above the level, as
+-- seen from the camera. across and rise are the screen point's
+-- slopes. The ray through the screen point must climb at that
+-- angle. Where no pitch can do that, the pitch is the nearest.
+local function pitchFor(height, across, rise)
+  local ray = math.sqrt(1 + across ^ 2 + rise ^ 2)
+  local reach = height * ray / math.sqrt(1 + rise ^ 2)
+  reach = math.max(-1, math.min(1, reach))
+  return math.asin(reach) - math.atan(rise)
+end
+
+-- Turns the camera where it stands, keeping it level, so that
+-- the point is under the screen point x, y: the pitch from how
+-- high the point is, the heading from where it lies
+function ldraw_model.turnToward(point, x, y)
+  local across, rise = slopes(x, y)
+  local to = minus(point, g3d.camera.position)
+  local height = to[3] / vectors.magnitude(unpack(to))
+  local pitch = pitchFor(height, across, rise)
+  local ahead = math.cos(pitch) - rise * math.sin(pitch)
+  local heading = math.atan2(to[2], to[1])
+  heading = heading + math.atan2(across, ahead)
+  g3d.camera.lookInDirection(nil, nil, nil, heading, pitch)
+end
+
+-- The vector v turned by the angle around the unit axis
+local function turned(v, axis, angle)
+  local c, s = math.cos(angle), math.sin(angle)
+  local side, along = cross(axis, v), dot(axis, v)
+  local result = { }
+  for k = 1, 3 do
+    local stays = axis[k] * along * (1 - c)
+    result[k] = v[k] * c + side[k] * s + stays
+  end
+  return result
+end
+
+-- The camera may not look straight up or down, where the view
+-- would flip. It stops this many radians short, at STEEPEST.
+local SHORT_OF_STRAIGHT = 0.01
+local STEEPEST = math.pi / 2 - SHORT_OF_STRAIGHT
+
+-- The tilt, limited so the pitch stays within STEEPEST
+local function tiltWithin(pitch, tilt)
+  local low, high = -STEEPEST - pitch, STEEPEST - pitch
+  return math.max(low, math.min(high, tilt))
+end
+
+-- Turns the camera around the centre, as if the model turned
+-- the other way: by turn around the vertical, then by tilt
+-- around the camera's right side
+function ldraw_model.orbit(centre, turn, tilt)
+  local camera = g3d.camera
+  local heading, pitch = camera.getDirectionPitch()
+  heading = heading + turn
+  tilt = tiltWithin(pitch, tilt)
+  local _, right = cameraAxes()
+  right = turned(right, UP, turn)
+  local away = turned(minus(camera.position, centre), UP, turn)
+  away = turned(away, right, tilt)
+  local x, y, z = unpack(plus(centre, away, 1))
+  camera.lookInDirection(x, y, z, heading, pitch + tilt)
+end
+
+-- Where the part's matrix puts the origin of its frame
+function ldraw_model.originOf(part)
+  return placed(part.matrix, ldraw_model.ORIGIN)
+end
+
+-- Moves the camera the distance along its look
+function ldraw_model.advance(distance)
+  local camera = g3d.camera
+  local look = { camera.getLookVector() }
+  camera.lookInDirection(
+    unpack(plus(camera.position, look, distance))
+  )
 end
 
 return ldraw_model
