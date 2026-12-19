@@ -25,6 +25,56 @@ ldraw_files.load({
 -- of the model, on the left and above it
 local VIEW = { vectors.normalize(-14, -12.5, 8) }
 
+-- The gap between the screen's edges and what is drawn on it,
+-- and the height of a line of Compy's font
+local MARGIN = 8
+local LINE = gfx.getFont():getHeight()
+
+-- The size of an item's cell and picture
+local CELL = 150
+
+-- Bright white. As the drawing colour it leaves pictures as
+-- they are.
+local WHITE = Color.white + Color.bright
+
+-- An item of a page: a picture of the parts of its first
+-- placement, and how many placements it has
+function newItem(model, placement)
+  local parts = { }
+  for _, part in ipairs(model.parts) do
+    if part.top == placement then
+      table.insert(parts, part)
+    end
+  end
+  return {
+    picture = ldraw_model.picture(parts, CELL, VIEW),
+    count = 0
+  }
+end
+
+-- Counts the placement in the item of its file and colour. The
+-- first placement makes the item.
+function countItem(model, items, by_key, placement)
+  local key = placement.file .. " " .. placement.colour.code
+  if not by_key[key] then
+    by_key[key] = newItem(model, placement)
+    table.insert(items, by_key[key])
+  end
+  by_key[key].count = by_key[key].count + 1
+end
+
+-- What a page shows as new: what the model places in the step,
+-- an item for each file and colour
+function itemsOf(model, step)
+  local items, by_key = { }, { }
+  for _, placement in ipairs(model.placed) do
+    if placement.step == step then
+      countItem(model, items, by_key, placement)
+    end
+  end
+  return items
+end
+
 -- The background of the main model is white. The levels of
 -- submodels below it take these colours in turn, bright.
 local SUB_COLOURS = {
@@ -62,7 +112,8 @@ function addPages(file, colour, level, up)
     local page = {
       model = model,
       step = step,
-      up = up
+      up = up,
+      items = itemsOf(model, step)
     }
     addSubPages(model, step, page, level + 1)
     table.insert(pages, page)
@@ -133,11 +184,6 @@ function love.keypressed(key)
   end
 end
 
--- The gap between the screen's edges and what is drawn on it,
--- and the height of a line of Compy's font
-local MARGIN = 8
-local LINE = gfx.getFont():getHeight()
-
 -- A control's size, how far down the screen the controls are,
 -- and where their labels go
 local CONTROL_W = 64
@@ -145,16 +191,19 @@ local CONTROL_H = 40
 local CONTROL_Y = (gfx.getHeight() - MARGIN) - CONTROL_H
 local LABEL_Y = CONTROL_Y + (CONTROL_H - LINE) / 2
 
--- The controls, left to right along the bottom of the screen
+-- The controls, left to right along the bottom of the screen.
+-- Each is a box, with what it does and its label.
 local CONTROLS = { }
 
 -- Adds a control to the right of the others
 function addControl(go, label)
-  local x = MARGIN + #CONTROLS * (CONTROL_W + MARGIN)
   table.insert(CONTROLS, {
+    x = MARGIN + #CONTROLS * (CONTROL_W + MARGIN),
+    y = CONTROL_Y,
+    w = CONTROL_W,
+    h = CONTROL_H,
     go = go,
-    label = label,
-    x = x
+    label = label
   })
 end
 
@@ -164,11 +213,24 @@ addControl(nextStep, ">")
 addControl(lastStep, ">|")
 addControl(upLevel, "^")
 
--- Whether the point x, y is on the control
-function isOn(control, x, y)
-  local dx, dy = x - control.x, y - CONTROL_Y
-  local across = 0 <= dx and dx < CONTROL_W
-  local down = 0 <= dy and dy < CONTROL_H
+-- The boxes of the items' cells, top to bottom along the right
+-- of the screen, as many as fit
+local CELLS = { }
+
+for y = MARGIN, gfx.getHeight() - CELL, CELL + MARGIN do
+  table.insert(CELLS, {
+    x = (gfx.getWidth() - MARGIN) - CELL,
+    y = y,
+    w = CELL,
+    h = CELL
+  })
+end
+
+-- Whether the point x, y is in the box
+function isOn(box, x, y)
+  local dx, dy = x - box.x, y - box.y
+  local across = 0 <= dx and dx < box.w
+  local down = 0 <= dy and dy < box.h
   return across and down
 end
 
@@ -181,15 +243,47 @@ function controlAt(x, y)
   end
 end
 
--- The mouse button that presses controls
+-- The item of the page shown whose cell is under the point x,
+-- y, if there is one
+function itemAt(x, y)
+  for i, item in ipairs(pages[current].items) do
+    if isOn(CELLS[i], x, y) then
+      return item
+    end
+  end
+end
+
+-- The items that are highlighted
+local highlighted = { }
+
+-- Highlights the item, or stops highlighting it
+function toggle(item)
+  if highlighted[item] then
+    highlighted[item] = nil
+  else
+    highlighted[item] = true
+  end
+end
+
+-- A press at x, y presses the control there or toggles the
+-- item there. Anywhere else it stops all highlighting.
+function press(x, y)
+  local control, item = controlAt(x, y), itemAt(x, y)
+  if control then
+    control.go()
+  elseif item then
+    toggle(item)
+  else
+    highlighted = { }
+  end
+end
+
+-- The mouse button that presses controls and cells
 local LEFT_BUTTON = 1
 
 function love.mousepressed(x, y, button)
   if button == LEFT_BUTTON then
-    local control = controlAt(x, y)
-    if control then
-      control.go()
-    end
+    press(x, y)
   end
 end
 
@@ -213,15 +307,29 @@ end
 
 -- Draws a control: a frame with its label in the middle
 function drawControl(control)
-  local x = control.x
-  gfx.rectangle("line", x, CONTROL_Y, CONTROL_W, CONTROL_H)
-  gfx.printf(control.label, x, LABEL_Y, CONTROL_W, "center")
+  local x, w = control.x, control.w
+  gfx.rectangle("line", x, control.y, w, control.h)
+  gfx.printf(control.label, x, LABEL_Y, w, "center")
 end
 
-function love.draw()
-  local page = pages[current]
-  drawScene(page)
-  gfx.draw(scene)
+-- Draws an item in the cell: its picture, its count, and a
+-- frame, red if the item is highlighted
+function drawItem(item, cell)
+  gfx.setColor(Color[WHITE])
+  gfx.draw(item.picture, cell.x, cell.y)
+  local frame = Color.black
+  if highlighted[item] then
+    frame = Color.red
+  end
+  gfx.setColor(Color[frame])
+  gfx.rectangle("line", cell.x, cell.y, cell.w, cell.h)
+  local count = "x" .. item.count
+  gfx.print(count, cell.x + MARGIN, cell.y + MARGIN)
+end
+
+-- Draws the step and the frame rate, the controls and the
+-- page's items
+function drawPanel(page)
   gfx.setColor(Color[Color.black])
   local steps = page.model.steps
   local step_text = "Step " .. page.step .. " of " .. steps
@@ -231,4 +339,14 @@ function love.draw()
   for _, control in ipairs(CONTROLS) do
     drawControl(control)
   end
+  for i, item in ipairs(page.items) do
+    drawItem(item, CELLS[i])
+  end
+end
+
+function love.draw()
+  local page = pages[current]
+  drawScene(page)
+  gfx.draw(scene)
+  drawPanel(page)
 end

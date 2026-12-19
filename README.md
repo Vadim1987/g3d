@@ -8,9 +8,9 @@ This fork is a Compy project. All files are in one folder,
 the engine files are named `g3d_*`, and the code can be edited
 in the built-in editor. On this branch `main.lua` shows
 building instructions for the LDraw model `ef08217_05`. Each
-page shows the model after one step, and a submodel gets pages
-of its own. The controls at the bottom and the arrow keys
-change the page.
+page shows the model after one step, and on the right what the
+step adds. A submodel gets pages of its own. The controls at
+the bottom and the arrow keys change the page.
 
 The model is LDraw files made into Lua by the LDraw to Lua
 transpiler. They run in the transpiler's runtime, `ldraw.lua`

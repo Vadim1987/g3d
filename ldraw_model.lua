@@ -12,7 +12,7 @@ local ldraw_shader = require("ldraw_shader")
 local ldraw_model = { }
 
 -- Bright white. As the drawing colour it leaves the parts'
--- colours unchanged.
+-- colours unchanged, and pictures have it as their background.
 local WHITE = Color.white + Color.bright
 
 -- An empty box. widen adds points to it.
@@ -186,6 +186,30 @@ function ldraw_model.drawPart(part)
   local model = part.shape.model
   model.matrix = part.matrix
   model:draw(ldraw_shader)
+end
+
+-- Draws all the parts
+local function drawParts(parts)
+  for _, part in ipairs(parts) do
+    ldraw_model.drawPart(part)
+  end
+end
+
+-- A square picture of the parts, size pixels wide, seen from
+-- the direction as in view
+function ldraw_model.picture(parts, size, direction)
+  local picture = gfx.newCanvas(size, size)
+  g3d.camera.resize(size, size)
+  local middle, eye = ldraw_model.view(parts, direction)
+  ldraw_model.aim(middle, eye)
+  ldraw_model.startDrawing({
+    picture,
+    depth = true
+  }, WHITE)
+  drawParts(parts)
+  ldraw_model.stopDrawing()
+  g3d.camera.resize()
+  return picture
 end
 
 return ldraw_model
