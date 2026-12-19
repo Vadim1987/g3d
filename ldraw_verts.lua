@@ -9,13 +9,6 @@ local vectors = require("g3d_vectors")
 -- LDraw units to g3d units: a stud is 20 LDU wide
 local LDU = 1 / 20
 
--- The light's direction, a unit vector. Faces at different
--- angles to it get different shades, so a brick's shape shows
-local LIGHT_X, LIGHT_Y, LIGHT_Z = 0.36, 0.48, 0.8
-
--- The brightness of a face edge-on to the light
-local AMBIENT = 0.5
-
 -- Commands the pass skips: lines and edges, and meta commands
 local LINES = {
   "edge",
@@ -55,27 +48,18 @@ local function world(M, T, x, y, z)
   }
 end
 
--- The brightness of a face with the normal n
-local function brightness(nx, ny, nz)
-  local facing = math.abs(
-    nx * LIGHT_X + ny * LIGHT_Y + nz * LIGHT_Z
-  )
-  return AMBIENT + (1 - AMBIENT) * facing
-end
-
 -- What a triangle's vertices share after their position:
 -- texture coordinates, normal and colour
 local function faceOf(nx, ny, nz, colour)
-  local k = brightness(nx, ny, nz)
   return {
     0,
     0,
     nx,
     ny,
     nz,
-    colour.value[1] * k,
-    colour.value[2] * k,
-    colour.value[3] * k,
+    colour.value[1],
+    colour.value[2],
+    colour.value[3],
     1
   }
 end
@@ -143,8 +127,8 @@ end
 ignoreAll(LINES)
 ignoreAll(METAS)
 
--- Faces are shaded the same from both sides, so the winding
--- that the BFC commands keep track of is not needed
+-- ldraw.frag shades faces the same from both sides, so the
+-- winding that the BFC commands keep track of is not needed
 for name in pairs(BFC_DEFAULTS) do
   VERTS_CALLBACKS[name] = ignore
 end

@@ -13,6 +13,7 @@ require("ldraw")
 local g3d = require("g3d")
 local ldraw_files = require("ldraw_files")
 local ldraw_verts = require("ldraw_verts")
+local ldraw_shader = require("ldraw_shader")
 
 -- The transpiled LDraw files: primitives, parts with their
 -- subparts, and the model
@@ -103,8 +104,8 @@ local function drawScene()
   -- draws the textures as they are
   gfx.setColor(Color[Color.white + Color.bright])
   gfx.setDepthMode("lequal", true)
-  pyramid:draw()
-  brick:draw()
+  pyramid:draw(ldraw_shader)
+  brick:draw(ldraw_shader)
   stars:draw()
   gfx.setDepthMode()
   gfx.setCanvas()
