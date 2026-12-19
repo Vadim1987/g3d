@@ -5,9 +5,7 @@
 -- vertices; lines, edges and meta commands are skipped.
 
 local vectors = require("g3d_vectors")
-
--- LDraw units to g3d units: a stud is 20 LDU wide
-local LDU = 1 / 20
+local ldraw_frame = require("ldraw_frame")
 
 -- Commands the pass skips: lines and edges, and meta commands
 local LINES = {
@@ -34,19 +32,6 @@ local VERTS_CALLBACKS = { }
 
 -- The vertex table being filled
 local verts
-
--- A point of a file, placed by M and T, in g3d's frame and
--- units: LDraw's y points down, g3d's z points up
-local function world(M, T, x, y, z)
-  local p = Vec.d3(x, y, z):tr(M)
-  p:acc(T)
-  local px, py, pz = p:c3()
-  return {
-    px * LDU,
-    pz * LDU,
-    -py * LDU
-  }
-end
 
 -- What a triangle's vertices share after their position:
 -- texture coordinates, normal and colour
@@ -92,7 +77,7 @@ local function corners(M, T, coords)
   local points = { }
   for i = 1, #coords, 3 do
     local x, y, z = coords[i], coords[i + 1], coords[i + 2]
-    table.insert(points, world(M, T, x, y, z))
+    table.insert(points, ldraw_frame.point(M, T, x, y, z))
   end
   return points
 end
