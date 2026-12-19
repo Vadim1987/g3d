@@ -37,30 +37,43 @@ local CELL = 150
 -- they are.
 local WHITE = Color.white + Color.bright
 
--- An item of a page: a picture of the parts of its first
--- placement, and how many placements it has
-function newItem(model, placement)
+-- The parts of the model that come in the placement: the part
+-- it places, or the parts of the submodel
+function partsOf(model, placement)
   local parts = { }
   for _, part in ipairs(model.parts) do
     if part.top == placement then
       table.insert(parts, part)
     end
   end
+  return parts
+end
+
+-- A new item of a page: a picture of the parts of its first
+-- placement, its count of placements, and the parts of all of
+-- them, which countItem fills
+function newItem(parts)
   return {
     picture = ldraw_model.picture(parts, CELL, VIEW),
-    count = 0
+    count = 0,
+    parts = { }
   }
 end
 
--- Counts the placement in the item of its file and colour. The
--- first placement makes the item.
+-- Counts the placement in the item of its file and colour, and
+-- adds its parts. The first placement makes the item.
 function countItem(model, items, by_key, placement)
   local key = placement.file .. " " .. placement.colour.code
+  local parts = partsOf(model, placement)
   if not by_key[key] then
-    by_key[key] = newItem(model, placement)
+    by_key[key] = newItem(parts)
     table.insert(items, by_key[key])
   end
-  by_key[key].count = by_key[key].count + 1
+  local item = by_key[key]
+  item.count = item.count + 1
+  for _, part in ipairs(parts) do
+    table.insert(item.parts, part)
+  end
 end
 
 -- What a page shows as new: what the model places in the step,
@@ -294,7 +307,23 @@ local SCENE = {
   depth = true
 }
 
--- Draws the page's model as it stands after the page's step
+-- The colour and width of the lines of highlighted parts
+local HIGHLIGHT = Color.red
+local HIGHLIGHT_WIDTH = 2
+
+-- Draws the lines of the page's highlighted items over the
+-- whole scene
+function drawHighlights(page)
+  gfx.setColor(Color[HIGHLIGHT])
+  for _, item in ipairs(page.items) do
+    if highlighted[item] then
+      ldraw_model.drawLines(item.parts, HIGHLIGHT_WIDTH)
+    end
+  end
+end
+
+-- Draws the page's model as it stands after the page's step,
+-- and over it the lines of its highlighted items
 function drawScene(page)
   ldraw_model.startDrawing(SCENE, page.model.background)
   for _, part in ipairs(page.model.parts) do
@@ -302,6 +331,7 @@ function drawScene(page)
       ldraw_model.drawPart(part)
     end
   end
+  drawHighlights(page)
   ldraw_model.stopDrawing()
 end
 
@@ -319,7 +349,7 @@ function drawItem(item, cell)
   gfx.draw(item.picture, cell.x, cell.y)
   local frame = Color.black
   if highlighted[item] then
-    frame = Color.red
+    frame = HIGHLIGHT
   end
   gfx.setColor(Color[frame])
   gfx.rectangle("line", cell.x, cell.y, cell.w, cell.h)
@@ -347,6 +377,7 @@ end
 function love.draw()
   local page = pages[current]
   drawScene(page)
+  gfx.setColor(Color[WHITE])
   gfx.draw(scene)
   drawPanel(page)
 end

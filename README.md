@@ -18,13 +18,16 @@ with `linalg.lua`, like its edgetest project. Two passes go
 over them. `ldraw_parts.lua` lists the placements of the model
 and its submodels, with the step of each.
 `ldraw_verts.lua` gives the triangles and quads of a part as a
-vertex table, like `g3d_objloader.lua` does for .obj files.
+vertex table, like `g3d_objloader.lua` does for .obj files,
+and its lines and conditional lines.
 `ldraw_model.lua` builds models from them for g3d: the model of
 a file in its own frame, with its parts and steps, the camera's
 view of it, and the drawing of its parts. Parts of the same
 file and colour share one shape, drawn with each part's
 matrix. `ldraw.frag` shades the faces by
-their angle to a fixed light. `ldraw.lua`, `linalg.lua` and
+their angle to a fixed light. `ldraw_lines.vert` draws the
+lines of parts over everything, as strips of a fixed width on
+the screen. `ldraw.lua`, `linalg.lua` and
 `ldraw_colors.lua` come from the transpiler unchanged.
 
 The transpiled files are in three bundles: `primitives.lua`
