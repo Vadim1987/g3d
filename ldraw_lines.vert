@@ -28,21 +28,30 @@ float across(vec2 u, vec2 v) {
   return u.x * v.y - u.y * v.x;
 }
 
+// 1 if the line shows, that is if its control points are on
+// the same side of it on the screen, 0 if not. a is the
+// vertex's end on the screen, and d the line from there.
+float shows(vec2 a, vec2 d, mat4 m) {
+  vec2 c1 = onScreen(m * vec4(ControlA, 1.0)) - a;
+  vec2 c2 = onScreen(m * vec4(ControlB, 1.0)) - a;
+  return step(0.0, across(d, c1) * across(d, c2));
+}
+
+// How far the vertex moves across the line, in parts of the
+// screen: half the width to its side, or nothing if the line
+// does not show
+vec2 offsetOf(vec2 a, vec2 d, mat4 m) {
+  vec2 normal = normalize(vec2(-d.y, d.x)) * Side;
+  return normal * halfWidth * shows(a, d, m) / halfScreen;
+}
+
 vec4 position(mat4 transformProjection, vec4 vertexPosition) {
   mat4 m = projectionMatrix * viewMatrix * modelMatrix;
   vec4 end = m * vertexPosition;
   vec2 a = onScreen(end);
   vec2 d = onScreen(m * vec4(OtherEnd, 1.0)) - a;
-  vec2 c1 = onScreen(m * vec4(ControlA, 1.0)) - a;
-  vec2 c2 = onScreen(m * vec4(ControlB, 1.0)) - a;
-  // 1 if the control points are on the same side, 0 if not
-  float shows = step(0.0, across(d, c1) * across(d, c2));
-  // Across the line, half the width to the vertex's side, or
-  // nothing if the line does not show
-  vec2 normal = normalize(vec2(-d.y, d.x));
-  vec2 offset = normal * Side * halfWidth * shows / halfScreen;
   // In clip space the screen position is xy divided by w
-  end.xy += offset * end.w;
+  end.xy += offsetOf(a, d, m) * end.w;
   if (isCanvasEnabled) {
     end.y = -end.y;
   }
