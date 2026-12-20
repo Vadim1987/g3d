@@ -67,11 +67,12 @@ end
 function countItem(model, items, by_key, placement)
   local key = placement.file .. " " .. placement.colour.code
   local parts = partsOf(model, placement)
-  if not by_key[key] then
-    by_key[key] = newItem(parts)
-    table.insert(items, by_key[key])
-  end
   local item = by_key[key]
+  if not item then
+    item = newItem(parts)
+    by_key[key] = item
+    table.insert(items, item)
+  end
   item.count = item.count + 1
   for _, part in ipairs(parts) do
     table.insert(item.parts, part)
@@ -339,10 +340,13 @@ end
 -- A press at x, y presses the control there or toggles the
 -- item there, or else is a press on the model
 function press(x, y)
-  local control, item = controlAt(x, y), itemAt(x, y)
+  local control = controlAt(x, y)
   if control then
     control.go()
-  elseif item then
+    return
+  end
+  local item = itemAt(x, y)
+  if item then
     toggle(item)
   else
     pressModel(x, y)

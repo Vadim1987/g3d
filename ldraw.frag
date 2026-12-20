@@ -19,8 +19,8 @@ const vec3 LIGHT = vec3(0.36, 0.48, 0.8);
 const float AMBIENT = 0.5;
 
 vec4 effect(vec4 color, Image tex, vec2 uv, vec2 screen) {
-  mat4 turn = viewMatrix * modelMatrix;
-  vec4 turned = turn * vec4(vertexNormal, 0.0);
+  vec4 normal = modelMatrix * vec4(vertexNormal, 0.0);
+  vec4 turned = viewMatrix * normal;
   float facing = abs(dot(normalize(turned.xyz), LIGHT));
   float light = AMBIENT + (1.0 - AMBIENT) * facing;
   return vec4(color.rgb * light, color.a);

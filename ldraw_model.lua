@@ -365,8 +365,9 @@ local function linesOf(shape)
   return shape.lines
 end
 
--- The shader of lines
+-- The shader of lines. It draws on the whole screen.
 local LINES_SHADER = gfx.newShader(readfile("ldraw_lines.vert"))
+LINES_SHADER:send("halfScreen", HALF_SCREEN)
 
 -- Sends the camera to the shader of lines, and whether it draws
 -- on a canvas
@@ -375,7 +376,6 @@ local function sendView()
   LINES_SHADER:send("isCanvasEnabled", gfx.getCanvas() ~= nil)
   LINES_SHADER:send("viewMatrix", camera.viewMatrix)
   LINES_SHADER:send("projectionMatrix", camera.projectionMatrix)
-  LINES_SHADER:send("halfScreen", HALF_SCREEN)
 end
 
 -- Draws the lines of the parts as the camera sees them, over
@@ -396,11 +396,16 @@ end
 -- g3d's cross and dot products of vectors given as numbers
 local crossOf, dotOf = vectors.crossProduct, vectors.dotProduct
 
--- The camera's look, right and up directions, unit vectors.
+-- The camera's right direction, a unit vector, from its look.
 -- Up is z, so the camera is never rolled.
+local function rightOf(look)
+  return { vectors.normalize(unpack(cross(look, UP))) }
+end
+
+-- The camera's look, right and up directions, unit vectors
 local function cameraAxes()
   local look = { g3d.camera.getLookVector() }
-  local right = { vectors.normalize(unpack(cross(look, UP))) }
+  local right = rightOf(look)
   return look, right, cross(right, look)
 end
 
@@ -603,7 +608,7 @@ function ldraw_model.orbit(centre, turn, tilt)
   local heading, pitch = camera.getDirectionPitch()
   heading = heading + turn
   tilt = tiltWithin(pitch, tilt)
-  local _, right = cameraAxes()
+  local right = rightOf({ camera.getLookVector() })
   right = turned(right, UP, turn)
   local away = turned(minus(camera.position, centre), UP, turn)
   away = turned(away, right, tilt)
