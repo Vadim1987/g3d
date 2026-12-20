@@ -17,10 +17,16 @@ local vectors = require("g3d_vectors")
 
 local MODEL = "ldr_ef08217_05"
 
+-- The library's parts and primitives are in bundles, the model
+-- and its submodels in files of their own
 ldraw_files.load({
   "primitives",
-  "parts",
-  "ef08217_05"
+  "parts"
+}, {
+  MODEL,
+  "ldr_RingbitHolder",
+  "ldr_Pushrod",
+  "ldr_Wipers"
 })
 
 -- The direction from a model's middle to the camera: in front

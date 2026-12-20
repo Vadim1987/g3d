@@ -12,14 +12,24 @@ local ldraw_files = { }
 -- The name of each loaded file, by its function
 ldraw_files.names = { }
 
--- Loads bundles of transpiled files, each by its name without
--- ".lua". A bundle holds each of its files as a function of the
--- file's name, and runs in compy.ldraw, where it defines them.
-function ldraw_files.load(bundles)
+-- A Lua file, by its name without ".lua", loaded to run in
+-- compy.ldraw
+local function loadIn(name)
+  local chunk = loadfile(name .. ".lua")
+  setfenv(chunk, compy.ldraw)
+  return chunk
+end
+
+-- Loads bundles of transpiled files and transpiled files of
+-- their own, each by its name without ".lua". A bundle holds
+-- each of its files as a function of the file's name, which it
+-- defines in compy.ldraw. A file of its own is that function.
+function ldraw_files.load(bundles, files)
   for _, bundle in ipairs(bundles) do
-    local chunk = loadfile(bundle .. ".lua")
-    setfenv(chunk, compy.ldraw)
-    chunk()
+    loadIn(bundle)()
+  end
+  for _, name in ipairs(files) do
+    compy.ldraw[name] = loadIn(name)
   end
   for name, value in pairs(compy.ldraw) do
     local transpiled = name:find("^dat_") or name:find("^ldr_")

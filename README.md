@@ -34,12 +34,14 @@ strips of a fixed width on the screen. `ldraw.lua`,
 `linalg.lua` and `ldraw_colors.lua` come from the transpiler
 unchanged.
 
-The transpiled files are in three bundles: `primitives.lua`
-for the files of `p/`, `parts.lua` for those of `parts/` and
-`ef08217_05.lua` for the model and its submodels. In a bundle
-each file is a function named after the file. The bundles are
-made by the transpiler at commit abaa5f7 from
-`models/ef08217_05.ldr` of
+The transpiled parts and primitives are in two bundles:
+`primitives.lua` for the files of `p/` and `parts.lua` for
+those of `parts/`. In a bundle each file is a function named
+after the file. The model and its submodels are the files the
+transpiler makes of them, one for each: `ldr_ef08217_05.lua`,
+`ldr_RingbitHolder.lua`, `ldr_Pushrod.lua` and
+`ldr_Wipers.lua`. All of them are made by the transpiler at
+commit abaa5f7 from `models/ef08217_05.ldr` of
 [elecfreaks_ldraw](https://github.com/nagydani/elecfreaks_ldraw)
 at commit fc1ae64, with the parts it uses from there and from
 the LDraw parts library of ldraw.org, update 2026-09.
@@ -52,7 +54,8 @@ removed.
 ### The LDraw API
 
 `ldraw_model.lua` is what a program uses to show LDraw models
-with g3d, once `ldraw_files.lua` has loaded the bundles. Parts
+with g3d, once `ldraw_files.lua` has loaded the transpiled
+files. Parts
 of the same file and colour share one shape, drawn with each
 part's matrix. Its functions:
 
