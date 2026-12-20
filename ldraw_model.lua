@@ -188,19 +188,29 @@ local function linesMesh(lines)
   )
 end
 
--- A shape: the g3d model of a vertex table, the ball that holds
--- it, and the mesh of its lines
-local function newShape(verts, lines)
+-- The middle of the box around the vertices, and the distance
+-- from there to its corners
+local function ballOfVerts(verts)
   local low, high = emptyBox()
   for _, vertex in ipairs(verts) do
     widen(low, high, vertex)
   end
   local middle = middleOf(low, high)
+  return middle, distance(high, middle)
+end
+
+-- A shape: the g3d model of a part file in a colour, and the
+-- ball that holds it. The mesh of its lines is built when they
+-- are first drawn, as most parts never have theirs drawn.
+local function newShape(file, colour)
+  local verts = ldraw_verts.build(file, colour)
+  local middle, radius = ballOfVerts(verts)
   return {
     model = g3d.newModel(verts),
     middle = middle,
-    radius = distance(high, middle),
-    lines = linesMesh(lines)
+    radius = radius,
+    file = file,
+    colour = colour
   }
 end
 
@@ -210,7 +220,7 @@ local shapes = { }
 local function shapeOf(file, colour)
   local key = file .. " " .. colour.code
   if not shapes[key] then
-    shapes[key] = newShape(ldraw_verts.build(file, colour))
+    shapes[key] = newShape(file, colour)
   end
   return shapes[key]
 end
@@ -344,6 +354,15 @@ function ldraw_model.picture(parts, size, direction)
   return picture
 end
 
+-- The mesh of the shape's lines, built the first time
+local function linesOf(shape)
+  if not shape.lines then
+    local lines = ldraw_verts.lines(shape.file, shape.colour)
+    shape.lines = linesMesh(lines)
+  end
+  return shape.lines
+end
+
 -- The shader of lines
 local LINES_SHADER = gfx.newShader(readfile("ldraw_lines.vert"))
 
@@ -367,7 +386,7 @@ function ldraw_model.drawLines(parts, width)
   LINES_SHADER:send("halfWidth", width / 2)
   for _, part in ipairs(parts) do
     LINES_SHADER:send("modelMatrix", part.matrix)
-    gfx.draw(part.shape.lines)
+    gfx.draw(linesOf(part.shape))
   end
   gfx.setShader()
 end
