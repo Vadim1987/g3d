@@ -389,7 +389,8 @@ end
 
 -- Draws the lines of the parts as the camera sees them, over
 -- everything drawn before, the width in pixels. It goes
--- between startDrawing and stopDrawing, like drawParts.
+-- between startDrawing and stopDrawing, after drawParts, as
+-- it turns the depth test off.
 function ldraw_model.drawLines(parts, width)
   gfx.setDepthMode("always", false)
   gfx.setShader(LINES_SHADER)
