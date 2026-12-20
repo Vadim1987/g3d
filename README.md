@@ -67,7 +67,7 @@ part's matrix. Its functions:
   the middle from that point.
 - `startDrawing(target, colour)` and `stopDrawing()` begin and
   end drawing into a canvas with depth, cleared to a Compy
-  colour. Between them `drawPart(part)` draws a part, and
+  colour. Between them `drawParts(parts)` draws parts, and
   `drawLines(parts, width)` draws the lines of parts over
   everything.
 - `picture(parts, size, direction)`: a square picture of the

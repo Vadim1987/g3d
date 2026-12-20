@@ -330,17 +330,12 @@ function ldraw_model.stopDrawing()
   gfx.setCanvas()
 end
 
--- Draws a part: its shape, with the part's matrix
-function ldraw_model.drawPart(part)
-  local model = part.shape.model
-  model.matrix = part.matrix
-  model:draw(ldraw_shader)
-end
-
--- Draws all the parts
-local function drawParts(parts)
+-- Draws the parts: the shape of each, with the part's matrix
+function ldraw_model.drawParts(parts)
   for _, part in ipairs(parts) do
-    ldraw_model.drawPart(part)
+    local model = part.shape.model
+    model.matrix = part.matrix
+    model:draw(ldraw_shader)
   end
 end
 
@@ -355,7 +350,7 @@ function ldraw_model.picture(parts, size, direction)
     picture,
     depth = true
   }, WHITE)
-  drawParts(parts)
+  ldraw_model.drawParts(parts)
   ldraw_model.stopDrawing()
   g3d.camera.resize()
   return picture
@@ -385,7 +380,7 @@ end
 
 -- Draws the lines of the parts as the camera sees them, over
 -- everything drawn before, the width in pixels. It goes
--- between startDrawing and stopDrawing, like drawPart.
+-- between startDrawing and stopDrawing, like drawParts.
 function ldraw_model.drawLines(parts, width)
   gfx.setDepthMode("always", false)
   gfx.setShader(LINES_SHADER)

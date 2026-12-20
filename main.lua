@@ -78,14 +78,22 @@ function countItem(model, items, by_key, placement)
   end
 end
 
--- What a page shows as new: what the model places in the step,
--- an item for each file and colour
-function itemsOf(model, step)
-  local items, by_key = { }, { }
+-- What the model places itself in the step
+function placedIn(model, step)
+  local placed = { }
   for _, placement in ipairs(model.placed) do
     if placement.step == step then
-      countItem(model, items, by_key, placement)
+      table.insert(placed, placement)
     end
+  end
+  return placed
+end
+
+-- The items of the placements, one for each file and colour
+function itemsOf(model, placed)
+  local items, by_key = { }, { }
+  for _, placement in ipairs(placed) do
+    countItem(model, items, by_key, placement)
   end
   return items
 end
@@ -107,12 +115,39 @@ function backgroundOf(level)
   return colour
 end
 
+-- The parts of the model shown after the step: those that come
+-- in the step or before it
+function partsUpTo(model, step)
+  local parts = { }
+  for _, part in ipairs(model.parts) do
+    if part.top.step <= step then
+      table.insert(parts, part)
+    end
+  end
+  return parts
+end
+
 -- A model, with its background and the camera's view of it
 function modelOf(file, colour, level)
   local model = ldraw_model.new(file, colour)
   model.background = backgroundOf(level)
   model.middle, model.eye = ldraw_model.view(model.parts, VIEW)
   return model
+end
+
+-- A page: the model after the step, the parts it shows, and
+-- what the step places, with its items. Up is the page a
+-- submodel's page goes up to.
+function newPage(model, step, up)
+  local placed = placedIn(model, step)
+  return {
+    model = model,
+    step = step,
+    up = up,
+    parts = partsUpTo(model, step),
+    placed = placed,
+    items = itemsOf(model, placed)
+  }
 end
 
 -- The pages of the instructions, one for each step of each
@@ -124,24 +159,17 @@ local pages = { }
 function addPages(file, colour, level, up)
   local model = modelOf(file, colour, level)
   for step = 1, model.steps do
-    local page = {
-      model = model,
-      step = step,
-      up = up,
-      items = itemsOf(model, step)
-    }
-    addSubPages(model, step, page, level + 1)
+    local page = newPage(model, step, up)
+    addSubPages(page, level + 1)
     table.insert(pages, page)
     page.index = #pages
   end
 end
 
--- Adds the pages of the submodels the model places in the step
-function addSubPages(model, step, page, level)
-  for _, placement in ipairs(model.placed) do
-    local in_step = placement.step == step
-    local sub_here = in_step and placement.file:find("^ldr_")
-    if sub_here then
+-- Adds the pages of the submodels the page's step places
+function addSubPages(page, level)
+  for _, placement in ipairs(page.placed) do
+    if placement.file:find("^ldr_") then
       addPages(placement.file, placement.colour, level, page)
     end
   end
@@ -288,23 +316,6 @@ function toggle(item)
   end
 end
 
--- Whether the page shows the part: whether the part comes in
--- the page's step or before it
-function isShown(part, page)
-  return part.top.step <= page.step
-end
-
--- The parts the page shows
-function shownParts(page)
-  local parts = { }
-  for _, part in ipairs(page.model.parts) do
-    if isShown(part, page) then
-      table.insert(parts, part)
-    end
-  end
-  return parts
-end
-
 -- The point of a part that the mouse drags, and whether the
 -- mouse turns the model
 local grip
@@ -314,9 +325,8 @@ local turning = false
 -- origin the centre the model turns around, and grips the
 -- point it hit. Anywhere else it stops all highlighting.
 function pressModel(x, y)
-  local parts = shownParts(pages[current])
   local part, point = ldraw_model.pick(
-    parts,
+    pages[current].parts,
     ldraw_model.ray(x, y)
   )
   if part then
@@ -419,11 +429,7 @@ end
 -- and over it the lines of its highlighted items
 function drawScene(page)
   ldraw_model.startDrawing(SCENE, page.model.background)
-  for _, part in ipairs(page.model.parts) do
-    if isShown(part, page) then
-      ldraw_model.drawPart(part)
-    end
-  end
+  ldraw_model.drawParts(page.parts)
   drawHighlights(page)
   ldraw_model.stopDrawing()
 end
