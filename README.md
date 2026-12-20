@@ -9,30 +9,29 @@ the engine files are named `g3d_*`, and the code can be edited
 in the built-in editor. On this branch `main.lua` shows
 building instructions for the LDraw model `ef08217_05`. Each
 page shows the model after one step, and on the right what the
-step adds. A submodel gets pages of its own. The controls at
-the bottom and the arrow keys change the page. A click on a
-part makes it the centre the model turns around, and dragging
-it turns the camera so the part stays under the pointer. The
-right button, or the left one with Shift, turns the model, and
-the wheel moves the camera forward and back.
+step adds, with the count of each part. A submodel gets pages
+of its own. The controls at the bottom and the arrow keys
+change the page. A click on a cell draws the lines of its parts
+over the model, and a click beside the model clears them. A
+click on a part makes it the centre the model turns around,
+and dragging it turns the camera so the part stays under the
+pointer. The right button, or the left one with Shift, turns
+the model, and the wheel moves the camera forward and back.
 
 The model is LDraw files made into Lua by the LDraw to Lua
 transpiler. They run in the transpiler's runtime, `ldraw.lua`
-with `linalg.lua`, like its edgetest project. Two passes go
-over them. `ldraw_parts.lua` lists the placements of the model
-and its submodels, with the step of each.
-`ldraw_verts.lua` gives the triangles and quads of a part as a
-vertex table, like `g3d_objloader.lua` does for .obj files,
-and its lines and conditional lines.
-`ldraw_model.lua` builds models from them for g3d: the model of
-a file in its own frame, with its parts and steps, the camera's
-view of it, and the drawing of its parts. Parts of the same
-file and colour share one shape, drawn with each part's
-matrix. `ldraw.frag` shades the faces by
-their angle to a fixed light. `ldraw_lines.vert` draws the
-lines of parts over everything, as strips of a fixed width on
-the screen. `ldraw.lua`, `linalg.lua` and
-`ldraw_colors.lua` come from the transpiler unchanged.
+with `linalg.lua`, like its edgetest project. `ldraw_files.lua`
+loads them. `ldraw_parts.lua` lists the placements of a model
+and its submodels, with the step of each. `ldraw_verts.lua` has
+two passes over a part: one gives its triangles and quads as a
+vertex table, like `g3d_objloader.lua` does for .obj files, and
+the other its lines and conditional lines. `ldraw_model.lua`
+builds on them, as described below. `ldraw.frag` shades the
+faces by their angle to a light that comes from the camera, and
+`ldraw_lines.vert` draws the lines of parts over everything, as
+strips of a fixed width on the screen. `ldraw.lua`,
+`linalg.lua` and `ldraw_colors.lua` come from the transpiler
+unchanged.
 
 The transpiled files are in three bundles: `primitives.lua`
 for the files of `p/`, `parts.lua` for those of `parts/` and
@@ -48,6 +47,39 @@ Compy's screen has no depth buffer, so the scene is drawn into
 a canvas with one. Compy also sets its own drawing colour, so
 `ldraw_model.lua` sets white before drawing. Collisions are
 removed.
+
+### The LDraw API
+
+`ldraw_model.lua` is what a program uses to show LDraw models
+with g3d, once `ldraw_files.lua` has loaded the bundles. Parts
+of the same file and colour share one shape, drawn with each
+part's matrix. Its functions:
+
+- `new(file, colour)`: the model of a loaded file, in its own
+  frame. Its `parts` each have a shape, a matrix and `top`, the
+  placement of the model they come in, whose `step` is their
+  step. `placed` is what the model places itself, and `steps`
+  is its number of steps.
+- `view(parts, direction)`: the middle of the parts, and a point
+  in the direction from there, near enough for all of them to
+  fit in the view. `aim(middle, eye)` makes the camera look at
+  the middle from that point.
+- `startDrawing(target, colour)` and `stopDrawing()` begin and
+  end drawing into a canvas with depth, cleared to a Compy
+  colour. Between them `drawPart(part)` draws a part, and
+  `drawLines(parts, width)` draws the lines of parts over
+  everything.
+- `picture(parts, size, direction)`: a square picture of the
+  parts, seen from the direction.
+- `ray(x, y)`: the ray from the camera through a screen point.
+  `pick(parts, ray)` gives the nearest part it hits, and the
+  point where. `originOf(part)` is the origin of the part's
+  frame, and `ORIGIN` is 0, 0, 0.
+- `turnToward(point, x, y)` turns the camera where it stands so
+  the point comes under a screen point, `orbit(centre, turn,
+  tilt)` turns it around a centre, and `advance(distance)`
+  moves it along its look. The camera is never rolled: up is
+  always z.
 
 ## Features
 

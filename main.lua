@@ -1,7 +1,9 @@
 -- Build instructions for an LDraw model. Each page shows the
--- model after one step. A submodel gets pages of its own,
--- shown before each step that places it. The controls at the
--- bottom and the arrow keys change the page.
+-- model after one step, and on the right what the step adds. A
+-- submodel gets pages of its own, shown before each step that
+-- places it. The controls at the bottom and the arrow keys
+-- change the page. A click on a cell highlights its parts, and
+-- the mouse turns the model and the camera.
 
 -- The transpiler's runtime, loaded as its edgetest does, with
 -- the matrix comparison tolerance of the LDraw spec

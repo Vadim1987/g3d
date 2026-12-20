@@ -1,7 +1,9 @@
 -- LDraw models for g3d. A model is built from a transpiled
 -- LDraw file, in its own frame: its parts, what it places
 -- itself, and its number of steps. Parts of the same file and
--- colour share one shape, drawn with each part's matrix.
+-- colour share one shape, drawn with each part's matrix. The
+-- module also draws the lines of parts and pictures of them,
+-- picks the part under a screen point, and moves the camera.
 
 local g3d = require("g3d")
 local vectors = require("g3d_vectors")
