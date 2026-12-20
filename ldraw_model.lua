@@ -403,7 +403,8 @@ function ldraw_model.drawLines(parts, width)
   gfx.setShader()
 end
 
--- g3d's cross and dot products of vectors given as numbers
+-- g3d's cross and dot products of vectors given as numbers,
+-- kept local, as hitTriangle calls them for every triangle
 local crossOf, dotOf = vectors.crossProduct, vectors.dotProduct
 
 -- The camera's right direction, a unit vector, from its look.
@@ -628,9 +629,15 @@ function ldraw_model.orbit(centre, turn, tilt)
   camera.lookInDirection(x, y, z, heading, pitch + tilt)
 end
 
--- Where the part's matrix puts the origin of its frame
+-- Where the part's matrix puts the origin of its frame: the
+-- matrix's translation
 function ldraw_model.originOf(part)
-  return placed(part.matrix, ldraw_model.ORIGIN)
+  local m = part.matrix
+  return {
+    m[4],
+    m[8],
+    m[12]
+  }
 end
 
 -- Moves the camera the distance along its look
