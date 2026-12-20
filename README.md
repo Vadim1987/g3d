@@ -21,11 +21,12 @@ the model, and the wheel moves the camera forward and back.
 The model is LDraw files made into Lua by the LDraw to Lua
 transpiler. They run in the transpiler's runtime, `ldraw.lua`
 with `linalg.lua`, like its edgetest project. `ldraw_files.lua`
-loads them. `ldraw_parts.lua` lists the placements of a model
-and its submodels, with the step of each. `ldraw_verts.lua` has
-two passes over a part: one gives its triangles and quads as a
-vertex table, like `g3d_objloader.lua` does for .obj files, and
-the other its lines and conditional lines. `ldraw_model.lua`
+loads them and runs them in passes. `ldraw_parts.lua` is the
+pass that lists the placements of a model and its submodels,
+with the step of each. `ldraw_verts.lua` has two passes over a
+part: one gives its triangles and quads as a vertex table, like
+`g3d_objloader.lua` does for .obj files, and the other its
+lines and conditional lines. `ldraw_model.lua`
 builds on them, as described below. `ldraw.frag` shades the
 faces by their angle to a light that comes from the camera, and
 `ldraw_lines.vert` draws the lines of parts over everything, as

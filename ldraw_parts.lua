@@ -43,9 +43,7 @@ local function enter(sub, q, M, T, W)
   end
 end
 
-for name, callback in pairs(compy.ldraw.placements(enter)) do
-  PARTS_CALLBACKS[name] = callback
-end
+ldraw_files.addPlacements(PARTS_CALLBACKS, enter)
 
 -- The model goes on to its next step
 function PARTS_CALLBACKS.STEP()
@@ -60,10 +58,9 @@ local ldraw_parts = { }
 -- Lists the placements of a loaded model in the colour given,
 -- in the order they come
 function ldraw_parts.list(name, colour)
-  setmetatable(compy.ldraw, PARTS_PASS)
   placements = { }
   step = 1
-  compy.ldraw[name](colour, Mat.unit(3), Vec.d3(0, 0, 0))
+  ldraw_files.run(PARTS_PASS, name, colour)
   return placements
 end
 

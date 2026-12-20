@@ -10,6 +10,7 @@
 -- one takes, and meta commands.
 
 local vectors = require("g3d_vectors")
+local ldraw_files = require("ldraw_files")
 local ldraw_frame = require("ldraw_frame")
 
 -- Meta commands, which the pass skips
@@ -155,9 +156,7 @@ end
 -- so the winding that the BFC commands keep track of is not
 -- needed. It gives compy.ldraw's metatable for the pass.
 local function passOf(callbacks, skipped)
-  for name, callback in pairs(compy.ldraw.placements(enter)) do
-    callbacks[name] = callback
-  end
+  ldraw_files.addPlacements(callbacks, enter)
   skipAll(callbacks, skipped)
   skipAll(callbacks, METAS)
   for name in pairs(BFC_DEFAULTS) do
@@ -171,24 +170,17 @@ local LINES_PASS = passOf(LINES_CALLBACKS, FACES)
 
 local ldraw_verts = { }
 
--- Runs a pass over a loaded file in the colour given, in its
--- own frame
-local function run(pass, name, colour)
-  setmetatable(compy.ldraw, pass)
-  compy.ldraw[name](colour, Mat.unit(3), Vec.d3(0, 0, 0))
-end
-
 -- The triangles' vertices of a loaded file, three by three
 function ldraw_verts.build(name, colour)
   verts = { }
-  run(VERTS_PASS, name, colour)
+  ldraw_files.run(VERTS_PASS, name, colour)
   return verts
 end
 
 -- The lines of a loaded file
 function ldraw_verts.lines(name, colour)
   lines = { }
-  run(LINES_PASS, name, colour)
+  ldraw_files.run(LINES_PASS, name, colour)
   return lines
 end
 
