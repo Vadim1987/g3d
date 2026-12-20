@@ -57,7 +57,8 @@ local function widen(low, high, p)
 end
 
 -- The difference, cross product and dot product of the
--- vectors a and b, and a plus b times the scale
+-- vectors a and b, a plus b times the scale, and the vector v
+-- times the scale
 local function minus(a, b)
   return {
     a[1] - b[1],
@@ -83,6 +84,14 @@ local function plus(a, b, scale)
     a[1] + b[1] * scale,
     a[2] + b[2] * scale,
     a[3] + b[3] * scale
+  }
+end
+
+local function scaled(v, scale)
+  return {
+    v[1] * scale,
+    v[2] * scale,
+    v[3] * scale
   }
 end
 
@@ -296,11 +305,7 @@ end
 function ldraw_model.view(parts, direction)
   local middle, radius = ballOfParts(parts)
   local away = radius / math.sin(g3d.camera.fov / 2)
-  local eye = { }
-  for k = 1, 3 do
-    eye[k] = middle[k] + direction[k] * away
-  end
-  return middle, eye
+  return middle, plus(middle, direction, away)
 end
 
 -- Turns the camera to look at the middle from the eye
@@ -480,9 +485,9 @@ local function inverseRows(m)
   local r1, r2, r3 = cross(c2, c3), cross(c3, c1), cross(c1, c2)
   local scale = 1 / dot(c1, r1)
   return {
-    plus(ldraw_model.ORIGIN, r1, scale),
-    plus(ldraw_model.ORIGIN, r2, scale),
-    plus(ldraw_model.ORIGIN, r3, scale)
+    scaled(r1, scale),
+    scaled(r2, scale),
+    scaled(r3, scale)
   }
 end
 
@@ -532,7 +537,7 @@ end
 -- hits, or nothing if it hits none. Only parts whose balls the
 -- ray passes through are tried triangle by triangle.
 function ldraw_model.pick(parts, ray)
-  local nearest, picked = math.huge, nil
+  local nearest, picked = math.huge
   for _, part in ipairs(parts) do
     if passesBall(ray, part) then
       local t = hitPart(ray, part)
