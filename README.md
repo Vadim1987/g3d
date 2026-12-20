@@ -71,7 +71,8 @@ part's matrix. Its functions:
   `drawLines(parts, width)` draws the lines of parts over
   everything.
 - `picture(parts, size, direction)`: a square picture of the
-  parts, seen from the direction.
+  parts, seen from the direction. The camera is left as it
+  was.
 - `ray(x, y)`: the ray from the camera through a screen point.
   `pick(parts, ray)` gives the nearest part it hits, and the
   point where. `originOf(part)` is the origin of the part's

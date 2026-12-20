@@ -339,20 +339,29 @@ function ldraw_model.drawParts(parts)
   end
 end
 
--- A square picture of the parts, size pixels wide, seen from
--- the direction as in view
-function ldraw_model.picture(parts, size, direction)
-  local picture = gfx.newCanvas(size, size)
-  g3d.camera.resize(size, size)
-  local middle, eye = ldraw_model.view(parts, direction)
-  ldraw_model.aim(middle, eye)
-  ldraw_model.startDrawing({
-    picture,
-    depth = true
-  }, WHITE)
+-- Draws the parts into the target, seen from the direction as
+-- in view
+local function drawPicture(target, parts, direction)
+  ldraw_model.aim(ldraw_model.view(parts, direction))
+  ldraw_model.startDrawing(target, WHITE)
   ldraw_model.drawParts(parts)
   ldraw_model.stopDrawing()
-  g3d.camera.resize()
+end
+
+-- A square picture of the parts, size pixels wide, seen from
+-- the direction as in view. The camera is left as it was.
+function ldraw_model.picture(parts, size, direction)
+  local camera = g3d.camera
+  local x, y, z = unpack(camera.position)
+  local heading, pitch = camera.getDirectionPitch()
+  local picture = gfx.newCanvas(size, size)
+  camera.resize(size, size)
+  drawPicture({
+    picture,
+    depth = true
+  }, parts, direction)
+  camera.resize()
+  camera.lookInDirection(x, y, z, heading, pitch)
   return picture
 end
 
@@ -452,8 +461,10 @@ end
 
 -- How far along the ray it hits the triangle a, b, c, or
 -- math.huge if it misses. The ray and the two sides give the
--- point's place in the triangle, u and v. It works on numbers
--- alone, as it runs for every triangle of a picked part.
+-- point's place in the triangle, u and v. A ray along the
+-- triangle's plane makes det 0, and u and v infinite or not a
+-- number, so it misses. It works on numbers alone, as it runs
+-- for every triangle of a picked part.
 local function hitTriangle(ray, a, b, c)
   local ax, ay, az, ux, uy, uz, vx, vy, vz = sides(a, b, c)
   local dx, dy, dz = unpack(ray.direction)
