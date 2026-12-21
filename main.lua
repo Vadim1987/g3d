@@ -474,15 +474,12 @@ function drawItem(item, cell)
   gfx.print(count, cell.x + MARGIN, cell.y + MARGIN)
 end
 
--- Draws the step and the frame rate, the controls and the
--- page's items
+-- Draws the step, the controls and the page's items
 function drawPanel(page)
   gfx.setColor(Color[Color.black])
   local steps = page.model.steps
   local step_text = "Step " .. page.step .. " of " .. steps
   gfx.print(step_text, MARGIN, MARGIN)
-  local fps_text = love.timer.getFPS() .. " FPS"
-  gfx.print(fps_text, MARGIN, MARGIN + LINE)
   for _, control in ipairs(CONTROLS) do
     drawControl(control)
   end
