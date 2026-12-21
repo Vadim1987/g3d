@@ -339,10 +339,12 @@ function toggle(item)
   end
 end
 
--- The point of a part that the mouse drags, and whether the
--- mouse turns the model
+-- The point of a part that the mouse drags, whether the mouse
+-- turns the model, and whether it has moved since the turn
+-- began
 local grip
 local turning = false
+local moved = false
 
 -- A press on the model at x, y. On a part it makes the part's
 -- origin the centre the model turns around, and grips the
@@ -391,7 +393,7 @@ end
 -- the model and hides the pointer. The left one alone presses.
 function love.mousepressed(x, y, button)
   if turnsModel(button) then
-    turning = true
+    turning, moved = true, false
     love.mouse.setRelativeMode(true)
   elseif button == LEFT_BUTTON then
     press(x, y)
@@ -402,11 +404,22 @@ end
 -- radians
 local TURN_SPEED = 1 / 200
 
+-- Turns the model by the mouse's move. The first move after
+-- the pointer is hidden is skipped: a workaround for issue 76
+-- of educationmatters/compy-project on git.baldvin.net, as
+-- turning relative mode on can give that move a jump.
+function turnModel(dx, dy)
+  if moved then
+    ldraw_model.orbit(centre, dx * TURN_SPEED, dy * TURN_SPEED)
+  end
+  moved = true
+end
+
 -- Moving the mouse turns the model, or turns the camera so the
 -- gripped point stays under the pointer
 function love.mousemoved(x, y, dx, dy)
   if turning then
-    ldraw_model.orbit(centre, dx * TURN_SPEED, dy * TURN_SPEED)
+    turnModel(dx, dy)
   elseif grip then
     ldraw_model.turnToward(grip, x, y)
   end
