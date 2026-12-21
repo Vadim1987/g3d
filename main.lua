@@ -3,7 +3,7 @@
 -- submodel gets pages of its own, shown before each step that
 -- places it. The controls at the bottom and the arrow keys
 -- change the page. A click on a cell highlights its parts, and
--- the mouse turns the model and the camera.
+-- the mouse turns the model and the camera. Esc leaves.
 
 -- The transpiler's runtime, loaded as its edgetest does, with
 -- the matrix comparison tolerance of the LDraw spec
@@ -230,10 +230,19 @@ function upLevel()
   showPage(pages[current].up.index)
 end
 
--- The arrow keys work like the < and > controls
+-- Leaves the program, clearing the screen it drew on. Not
+-- named quit, which Compy has for leaving Compy itself.
+function leave()
+  gfx.clear()
+  stop()
+end
+
+-- The arrow keys work like the < and > controls, and Esc
+-- leaves the program
 local KEYS = {
   left = prevStep,
-  right = nextStep
+  right = nextStep,
+  escape = leave
 }
 
 function love.keypressed(key)

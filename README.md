@@ -17,6 +17,7 @@ click on a part makes it the centre the model turns around,
 and dragging it turns the camera so the part stays under the
 pointer. The right button, or the left one with Shift, turns
 the model, and the wheel moves the camera forward and back.
+Esc leaves the program.
 
 The model is LDraw files made into Lua by the LDraw to Lua
 transpiler. They run in the transpiler's runtime, `ldraw.lua`
