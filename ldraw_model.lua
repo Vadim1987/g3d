@@ -294,15 +294,6 @@ local function ballOfParts(parts)
   return middle, radius
 end
 
--- The middle of the parts and the camera's eye. The eye is in
--- the direction from the middle, a unit vector, and just far
--- enough for all the parts to fit in the view.
-function ldraw_model.view(parts, direction)
-  local middle, radius = ballOfParts(parts)
-  local away = radius / math.sin(g3d.camera.fov / 2)
-  return middle, plus(middle, direction, away)
-end
-
 -- The vector v made one long
 local function unit(v)
   return { vectors.normalize(unpack(v)) }
@@ -322,19 +313,35 @@ local CAMERA_UP = {
   1
 }
 
--- The camera's orientation: the turn from its own frame to
--- the world's
-local orientation = quaternions.NONE
+-- The camera's view: where its eye is, and its turn from its
+-- own frame to the world's, a unit quaternion. Turning and
+-- moving the camera change the view it is in, and useView
+-- puts it in another.
+local view = {
+  eye = g3d.camera.position,
+  turn = quaternions.NONE
+}
 
--- Puts the camera at the eye, turned by the orientation
-local function place(eye, turn)
-  local camera = g3d.camera
-  orientation = turn
-  camera.position = eye
+-- Puts g3d's camera where the view has it
+local function show()
+  local camera, turn = g3d.camera, view.turn
   local look = quaternions.turned(turn, CAMERA_LOOK)
-  camera.target = plus(eye, look, 1)
+  camera.position = view.eye
+  camera.target = plus(view.eye, look, 1)
   camera.up = quaternions.turned(turn, CAMERA_UP)
   camera.updateViewMatrix()
+end
+
+-- Moves the view's eye to the eye and turns it by the turn
+local function place(eye, turn)
+  view.eye, view.turn = eye, turn
+  show()
+end
+
+-- Puts the camera in the view
+function ldraw_model.useView(seen)
+  view = seen
+  show()
 end
 
 -- The turn around z from x to the level unit vector. The
@@ -354,18 +361,30 @@ local function headingTo(level)
   }
 end
 
--- Turns the camera to look at the middle from the eye, level:
--- around z to the middle's side, then up or down to it. The
--- eye may not be straight above or below the middle.
-function ldraw_model.aim(middle, eye)
-  local look = unit(minus(middle, eye))
+-- The turn of a level camera that looks along the unit vector
+-- look: around z to its side, then up or down to it. The look
+-- may not be straight up or down.
+local function levelTurn(look)
   local level = unit({
     look[1],
     look[2],
     0
   })
   local tilt = quaternions.between(level, look)
-  place(eye, quaternions.product(tilt, headingTo(level)))
+  return quaternions.product(tilt, headingTo(level))
+end
+
+-- A view of the parts from the direction, a unit vector: the
+-- eye is that way from their middle, just far enough for all
+-- of them to fit in the view, and the camera looks back at the
+-- middle, level
+function ldraw_model.viewOf(parts, direction)
+  local middle, radius = ballOfParts(parts)
+  local away = radius / math.sin(g3d.camera.fov / 2)
+  return {
+    eye = plus(middle, direction, away),
+    turn = levelTurn(scaled(direction, -1))
+  }
 end
 
 -- Starts drawing parts into the target, a canvas with depth,
@@ -396,7 +415,7 @@ end
 -- Draws the parts into the target, seen from the direction as
 -- in view
 local function drawPicture(target, parts, direction)
-  ldraw_model.aim(ldraw_model.view(parts, direction))
+  ldraw_model.useView(ldraw_model.viewOf(parts, direction))
   ldraw_model.startDrawing(target, WHITE)
   ldraw_model.drawParts(parts)
   ldraw_model.stopDrawing()
@@ -406,7 +425,7 @@ end
 -- the direction as in view. The camera is left as it was.
 function ldraw_model.picture(parts, size, direction)
   local camera = g3d.camera
-  local eye, turn = camera.position, orientation
+  local seen = view
   local picture = gfx.newCanvas(size, size)
   camera.resize(size, size)
   drawPicture({
@@ -414,7 +433,7 @@ function ldraw_model.picture(parts, size, direction)
     depth = true
   }, parts, direction)
   camera.resize()
-  place(eye, turn)
+  ldraw_model.useView(seen)
   return picture
 end
 
@@ -493,8 +512,8 @@ end
 -- it starts, and its direction, a unit vector
 function ldraw_model.ray(x, y)
   return {
-    start = { unpack(g3d.camera.position) },
-    direction = quaternions.turned(orientation, screenRay(x, y))
+    start = { unpack(view.eye) },
+    direction = quaternions.turned(view.turn, screenRay(x, y))
   }
 end
 
@@ -621,17 +640,17 @@ function ldraw_model.pick(parts, ray)
   end
 end
 
--- The camera's orientation turned further by the turn, in the
+-- The view's turn, turned further by the turn, in the
 -- camera's own frame. It is made one long again, as rounding
 -- would wear its length away over many turns.
 local function turnedBy(turn)
-  local facing = quaternions.product(orientation, turn)
+  local facing = quaternions.product(view.turn, turn)
   return quaternions.normalized(facing)
 end
 
 -- The vector v of the world, seen in the camera's frame
 local function inCamera(v)
-  local back = quaternions.conjugate(orientation)
+  local back = quaternions.conjugate(view.turn)
   return quaternions.turned(back, v)
 end
 
@@ -652,7 +671,7 @@ end
 -- through the screen point onto the point, both seen in the
 -- camera's frame
 function ldraw_model.turnToward(point, x, y)
-  local eye = g3d.camera.position
+  local eye = view.eye
   local seen = unit(inCamera(minus(point, eye)))
   place(eye, turnedBy(screenTurn(screenRay(x, y), seen)))
 end
@@ -663,7 +682,7 @@ end
 -- screen's right, each by about that many radians. The camera
 -- keeps its place from the centre, seen in its own frame.
 function ldraw_model.orbit(centre, right, down)
-  local away = inCamera(minus(g3d.camera.position, centre))
+  local away = inCamera(minus(view.eye, centre))
   local turn = quaternions.around(0, down / 2, -right / 2)
   local facing = turnedBy(turn)
   local eye = plus(centre, quaternions.turned(facing, away), 1)
@@ -683,8 +702,8 @@ end
 
 -- Moves the camera the distance along its look
 function ldraw_model.advance(distance)
-  local look = quaternions.turned(orientation, CAMERA_LOOK)
-  place(plus(g3d.camera.position, look, distance), orientation)
+  local look = quaternions.turned(view.turn, CAMERA_LOOK)
+  place(plus(view.eye, look, distance), view.turn)
 end
 
 return ldraw_model

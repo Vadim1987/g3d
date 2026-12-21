@@ -142,11 +142,13 @@ function partsUpTo(model, step)
   return parts
 end
 
--- A model, with its background and the camera's view of it
+-- A model, with its background, the camera's view of it, and
+-- the centre it turns around, at first its origin
 function modelOf(file, colour, level)
   local model = ldraw_model.new(file, colour)
   model.background = backgroundOf(level)
-  model.middle, model.eye = ldraw_model.view(model.parts, VIEW)
+  model.view = ldraw_model.viewOf(model.parts, VIEW)
+  model.centre = ldraw_model.ORIGIN
   return model
 end
 
@@ -192,23 +194,16 @@ end
 
 addPages(MODEL, compy.ldraw.Light_Grey, 0)
 
--- The page shown, the model the camera is on, the centre that
--- model turns around, and the page's items that are highlighted
+-- The page shown, and its items that are highlighted
 local current
-local viewed
-local centre
 local highlighted
 
 -- Shows the page of the index, with none of its items
--- highlighted. On a page of another model the camera goes to
--- its view of that model, which turns around its origin.
+-- highlighted, and the camera in the view of the page's model,
+-- as it was left there
 function showPage(index)
   current, highlighted = index, { }
-  local model = pages[index].model
-  if model ~= viewed then
-    viewed, centre = model, ldraw_model.ORIGIN
-    ldraw_model.aim(model.middle, model.eye)
-  end
+  ldraw_model.useView(pages[index].model.view)
 end
 
 showPage(1)
@@ -355,7 +350,8 @@ function pressModel(x, y)
     ldraw_model.ray(x, y)
   )
   if part then
-    centre, grip = ldraw_model.originOf(part), point
+    pages[current].model.centre = ldraw_model.originOf(part)
+    grip = point
   else
     highlighted = { }
   end
@@ -410,6 +406,7 @@ local TURN_SPEED = 1 / 200
 -- turning relative mode on can give that move a jump.
 function turnModel(dx, dy)
   if moved then
+    local centre = pages[current].model.centre
     ldraw_model.orbit(centre, dx * TURN_SPEED, dy * TURN_SPEED)
   end
   moved = true

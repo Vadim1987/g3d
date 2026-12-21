@@ -66,10 +66,12 @@ part's matrix. Its functions:
   placement of the model they come in, whose `step` is their
   step. `placed` is what the model places itself, and `steps`
   is its number of steps.
-- `view(parts, direction)`: the middle of the parts, and a point
-  in the direction from there, near enough for all of them to
-  fit in the view. `aim(middle, eye)` makes the camera look at
-  the middle from that point.
+- `viewOf(parts, direction)`: a view of the parts, with the eye
+  in the direction from their middle, near enough for all of
+  them to fit, looking back at the middle. A view is where the
+  camera's eye is and how it is turned. `useView(view)` puts
+  the camera in a view, and turning or moving the camera then
+  changes that view, so a program can keep one for each model.
 - `startDrawing(target, colour)` and `stopDrawing()` begin and
   end drawing into a canvas with depth, cleared to a Compy
   colour. Between them `drawParts(parts)` draws parts.
