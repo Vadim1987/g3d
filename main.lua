@@ -14,6 +14,14 @@ require("ldraw")
 local ldraw_files = require("ldraw_files")
 local ldraw_model = require("ldraw_model")
 local vectors = require("g3d_vectors")
+local g3d = require("g3d")
+
+-- The camera's angle of view, from the bottom of the screen to
+-- the top: a third of g3d's, so the near side of a model looks
+-- little bigger than the far side
+local VIEW_ANGLE = math.pi / 6
+g3d.camera.fov = VIEW_ANGLE
+g3d.camera.updateProjectionMatrix()
 
 local MODEL = "ldr_ef08217_05"
 
