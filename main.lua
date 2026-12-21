@@ -231,10 +231,7 @@ function lastStep()
 end
 
 function upLevel()
-  local up = pages[current].up
-  if up then
-    showPage(up.index)
-  end
+  showPage(pages[current].up.index)
 end
 
 -- The arrow keys work like the < and > controls
@@ -277,6 +274,11 @@ addControl(firstStep, "|<")
 addControl(prevStep, "<")
 addControl(nextStep, ">")
 addControl(lastStep, ">|")
+
+-- The controls of the main model's pages: all but up, which
+-- only a submodel's page has
+local MAIN_CONTROLS = { unpack(CONTROLS) }
+
 addControl(upLevel, "^")
 
 -- The boxes of the items' cells, top to bottom along the right
@@ -300,9 +302,17 @@ function isOn(box, x, y)
   return across and down
 end
 
--- The control under the point x, y, if there is one
-function controlAt(x, y)
-  for _, control in ipairs(CONTROLS) do
+-- The page's controls
+function controlsOf(page)
+  if page.up then
+    return CONTROLS
+  end
+  return MAIN_CONTROLS
+end
+
+-- The control of the page under the point x, y, if there is one
+function controlAt(page, x, y)
+  for _, control in ipairs(controlsOf(page)) do
     if isOn(control, x, y) then
       return control
     end
@@ -354,7 +364,7 @@ end
 -- A press at x, y presses the control there or toggles the
 -- item there, or else is a press on the model
 function press(x, y)
-  local control = controlAt(x, y)
+  local control = controlAt(pages[current], x, y)
   if control then
     control.go()
     return
@@ -474,13 +484,13 @@ function drawItem(item, cell)
   gfx.print(count, cell.x + MARGIN, cell.y + MARGIN)
 end
 
--- Draws the step, the controls and the page's items
+-- Draws the step, the page's controls and its items
 function drawPanel(page)
   gfx.setColor(Color[Color.black])
   local steps = page.model.steps
   local step_text = "Step " .. page.step .. " of " .. steps
   gfx.print(step_text, MARGIN, MARGIN)
-  for _, control in ipairs(CONTROLS) do
+  for _, control in ipairs(controlsOf(page)) do
     drawControl(control)
   end
   for i, item in ipairs(page.items) do
