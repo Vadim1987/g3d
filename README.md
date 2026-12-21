@@ -30,7 +30,8 @@ lines and conditional lines. `ldraw_model.lua`
 builds on them, as described below. `ldraw.frag` shades the
 faces by their angle to a light that comes from the camera, and
 `ldraw_lines.vert` draws the lines of parts over everything, as
-strips of a fixed width on the screen. `ldraw.lua`,
+strips of a fixed width on the screen, which `ldraw_lines.frag`
+fades out at their edges. `ldraw.lua`,
 `linalg.lua` and `ldraw_colors.lua` come from the transpiler
 unchanged.
 
@@ -70,9 +71,10 @@ part's matrix. Its functions:
   the middle from that point.
 - `startDrawing(target, colour)` and `stopDrawing()` begin and
   end drawing into a canvas with depth, cleared to a Compy
-  colour. Between them `drawParts(parts)` draws parts, and
-  then `drawLines(parts, width)` draws the lines of parts over
-  everything.
+  colour. Between them `drawParts(parts)` draws parts.
+- `drawLines(parts, width)` draws the lines of parts over
+  everything drawn before. It turns the depth test off, so in
+  a canvas with depth it comes after `drawParts`.
 - `picture(parts, size, direction)`: a square picture of the
   parts, seen from the direction. The camera is left as it
   was.

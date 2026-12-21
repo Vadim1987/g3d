@@ -436,28 +436,43 @@ local SCENE = {
   depth = true
 }
 
--- The colour and width of the lines of highlighted parts
+-- The lines of highlighted parts go into a canvas of their own,
+-- drawn over the scene half opaque, so they do not hide the
+-- parts. Where lines cross they are no more opaque than one.
+local lines = gfx.newCanvas()
+
+-- The lines' colour, opacity and width
 local HIGHLIGHT = Color.red
+local HIGHLIGHT_ALPHA = 0.5
 local HIGHLIGHT_WIDTH = 2
 
--- Draws the lines of the page's highlighted items over the
--- whole scene
-function drawHighlights(page)
-  gfx.setColor(Color[HIGHLIGHT])
-  for _, item in ipairs(page.items) do
-    if highlighted[item] then
-      ldraw_model.drawLines(item.parts, HIGHLIGHT_WIDTH)
-    end
-  end
-end
-
--- Draws the page's model as it stands after the page's step,
--- and over it the lines of its highlighted items
+-- Draws the page's model as it stands after the page's step
 function drawScene(page)
   ldraw_model.startDrawing(SCENE, page.model.background)
   ldraw_model.drawParts(page.parts)
-  drawHighlights(page)
   ldraw_model.stopDrawing()
+end
+
+-- Draws the lines of the highlighted items into lines
+function drawHighlights()
+  gfx.setCanvas(lines)
+  gfx.clear(0, 0, 0, 0)
+  gfx.setColor(Color[HIGHLIGHT])
+  for item in pairs(highlighted) do
+    ldraw_model.drawLines(item.parts, HIGHLIGHT_WIDTH)
+  end
+  gfx.setCanvas()
+end
+
+-- Draws lines over the scene, half opaque. Drawn with alpha
+-- blending, the canvas holds colours already multiplied by
+-- their alpha.
+function drawLinesOver()
+  gfx.setBlendMode("alpha", "premultiplied")
+  local a = HIGHLIGHT_ALPHA
+  gfx.setColor(a, a, a, a)
+  gfx.draw(lines)
+  gfx.setBlendMode("alpha")
 end
 
 -- Draws a control: a frame with its label in the middle
@@ -501,5 +516,9 @@ function love.draw()
   drawScene(page)
   gfx.setColor(Color[WHITE])
   gfx.draw(scene)
+  if next(highlighted) then
+    drawHighlights()
+    drawLinesOver()
+  end
   drawPanel(page)
 end

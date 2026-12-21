@@ -375,7 +375,10 @@ local function linesOf(shape)
 end
 
 -- The shader of lines. It draws on the whole screen.
-local LINES_SHADER = gfx.newShader(readfile("ldraw_lines.vert"))
+local LINES_SHADER = gfx.newShader(
+  readfile("ldraw_lines.frag"),
+  readfile("ldraw_lines.vert")
+)
 LINES_SHADER:send("halfScreen", HALF_SCREEN)
 
 -- Sends the camera to the shader of lines, and whether it draws
@@ -387,15 +390,20 @@ local function sendView()
   LINES_SHADER:send("projectionMatrix", camera.projectionMatrix)
 end
 
+-- The width of the faded edge of a line, a pixel, half of it
+-- inside the line's width and half outside, as ldraw_lines.frag
+-- fades it
+local FADE = 1
+
 -- Draws the lines of the parts as the camera sees them, over
--- everything drawn before, the width in pixels. It goes
--- between startDrawing and stopDrawing, after drawParts, as
--- it turns the depth test off.
+-- everything drawn before, the width in pixels. It turns the
+-- depth test off, so in a canvas with depth it comes after
+-- drawParts.
 function ldraw_model.drawLines(parts, width)
   gfx.setDepthMode("always", false)
   gfx.setShader(LINES_SHADER)
   sendView()
-  LINES_SHADER:send("halfWidth", width / 2)
+  LINES_SHADER:send("halfStrip", (width + FADE) / 2)
   for _, part in ipairs(parts) do
     LINES_SHADER:send("modelMatrix", part.matrix)
     gfx.draw(linesOf(part.shape))
