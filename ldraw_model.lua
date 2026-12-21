@@ -10,23 +10,18 @@ local vectors = require("g3d_vectors")
 local ldraw_verts = require("ldraw_verts")
 local ldraw_parts = require("ldraw_parts")
 local ldraw_shader = require("ldraw_shader")
+local quaternions = require("quaternions")
 
 local ldraw_model = { }
 
 -- The screen's size
 local WIDTH, HEIGHT = gfx.getDimensions()
 
--- The origin, and up, the z axis
+-- The origin
 ldraw_model.ORIGIN = {
   0,
   0,
   0
-}
-
-local UP = {
-  0,
-  0,
-  1
 }
 
 -- Half the screen's size
@@ -308,10 +303,69 @@ function ldraw_model.view(parts, direction)
   return middle, plus(middle, direction, away)
 end
 
--- Turns the camera to look at the middle from the eye
+-- The vector v made one long
+local function unit(v)
+  return { vectors.normalize(unpack(v)) }
+end
+
+-- The camera's own frame is g3d's starting view: it looks
+-- along x, with z up and so y to its left
+local CAMERA_LOOK = {
+  1,
+  0,
+  0
+}
+
+local CAMERA_UP = {
+  0,
+  0,
+  1
+}
+
+-- The camera's orientation: the turn from its own frame to
+-- the world's
+local orientation = quaternions.NONE
+
+-- Puts the camera at the eye, turned by the orientation
+local function place(eye, turn)
+  local camera = g3d.camera
+  orientation = turn
+  camera.position = eye
+  local look = quaternions.turned(turn, CAMERA_LOOK)
+  camera.target = plus(eye, look, 1)
+  camera.up = quaternions.turned(turn, CAMERA_UP)
+  camera.updateViewMatrix()
+end
+
+-- The turn around z from x to the level unit vector. The
+-- cosine and sine of half its angle come from the vector's x,
+-- and the sine has the sign of the vector's y.
+local function headingTo(level)
+  local w = math.sqrt((1 + level[1]) / 2)
+  local z = math.sqrt((1 - level[1]) / 2)
+  if level[2] < 0 then
+    z = -z
+  end
+  return {
+    w,
+    0,
+    0,
+    z
+  }
+end
+
+-- Turns the camera to look at the middle from the eye, level:
+-- around z to the middle's side, then up or down to it. The
+-- eye may not be straight above or below the middle.
 function ldraw_model.aim(middle, eye)
-  local x, y, z = unpack(eye)
-  g3d.camera.lookAt(x, y, z, unpack(middle))
+  local look = unit(minus(middle, eye))
+  local level = unit({
+    look[1],
+    look[2],
+    0
+  })
+  local tilt = quaternions.between(level, look)
+  place(eye, quaternions.product(tilt, headingTo(level)))
 end
 
 -- Starts drawing parts into the target, a canvas with depth,
@@ -352,8 +406,7 @@ end
 -- the direction as in view. The camera is left as it was.
 function ldraw_model.picture(parts, size, direction)
   local camera = g3d.camera
-  local x, y, z = unpack(camera.position)
-  local heading, pitch = camera.getDirectionPitch()
+  local eye, turn = camera.position, orientation
   local picture = gfx.newCanvas(size, size)
   camera.resize(size, size)
   drawPicture({
@@ -361,7 +414,7 @@ function ldraw_model.picture(parts, size, direction)
     depth = true
   }, parts, direction)
   camera.resize()
-  camera.lookInDirection(x, y, z, heading, pitch)
+  place(eye, turn)
   return picture
 end
 
@@ -415,37 +468,33 @@ end
 -- kept local, as hitTriangle calls them for every triangle
 local crossOf, dotOf = vectors.crossProduct, vectors.dotProduct
 
--- The camera's right direction, a unit vector, from its look.
--- Up is z, so the camera is never rolled.
-local function rightOf(look)
-  return { vectors.normalize(unpack(cross(look, UP))) }
-end
-
--- The camera's look, right and up directions, unit vectors
-local function cameraAxes()
-  local look = { g3d.camera.getLookVector() }
-  local right = rightOf(look)
-  return look, right, cross(right, look)
-end
-
 -- How far right and up of the camera's look the screen point
--- x, y is, one unit ahead
+-- x, y is, one unit ahead: its place on the screen, from -1 to
+-- 1, over how much the projection scales right and up, the
+-- first and sixth numbers of its matrix
 local function slopes(x, y)
-  local camera = g3d.camera
-  local tan = math.tan(camera.fov / 2)
-  local across = (2 * x / WIDTH - 1) * tan * camera.aspectRatio
-  return across, (1 - 2 * y / HEIGHT) * tan
+  local m = g3d.camera.projectionMatrix
+  return (2 * x / WIDTH - 1) / m[1], (1 - 2 * y / HEIGHT) / m[6]
+end
+
+-- The direction of the ray through the screen point x, y in
+-- the camera's frame, a unit vector: ahead, and right and up by
+-- the slopes, where right is -y
+local function screenRay(x, y)
+  local across, rise = slopes(x, y)
+  return unit({
+    1,
+    -across,
+    rise
+  })
 end
 
 -- The ray from the camera through the screen point x, y: where
 -- it starts, and its direction, a unit vector
 function ldraw_model.ray(x, y)
-  local look, right, up = cameraAxes()
-  local across, rise = slopes(x, y)
-  local direction = plus(plus(look, right, across), up, rise)
   return {
     start = { unpack(g3d.camera.position) },
-    direction = { vectors.normalize(unpack(direction)) }
+    direction = quaternions.turned(orientation, screenRay(x, y))
   }
 end
 
@@ -572,69 +621,53 @@ function ldraw_model.pick(parts, ray)
   end
 end
 
--- The camera's pitch that puts a point under a screen point.
--- height is the sine of the point's angle above the level, as
--- seen from the camera. across and rise are the screen point's
--- slopes. The ray through the screen point must climb at that
--- angle. Where no pitch can do that, the pitch is the nearest.
-local function pitchFor(height, across, rise)
-  local ray = math.sqrt(1 + across ^ 2 + rise ^ 2)
-  local reach = height * ray / math.sqrt(1 + rise ^ 2)
-  reach = math.max(-1, math.min(1, reach))
-  return math.asin(reach) - math.atan(rise)
+-- The camera's orientation turned further by the turn, in the
+-- camera's own frame. It is made one long again, as rounding
+-- would wear its length away over many turns.
+local function turnedBy(turn)
+  local facing = quaternions.product(orientation, turn)
+  return quaternions.normalized(facing)
 end
 
--- Turns the camera where it stands, keeping it level, so that
--- the point is under the screen point x, y: the pitch from how
--- high the point is, the heading from where it lies
+-- The vector v of the world, seen in the camera's frame
+local function inCamera(v)
+  local back = quaternions.conjugate(orientation)
+  return quaternions.turned(back, v)
+end
+
+-- The turn of the unit vector v onto the unit vector u in the
+-- camera's frame, around an axis across the screen, so the
+-- camera does not roll. The axis is square to the look and to
+-- u - v, so v and u are as far from it, and the turn is the one
+-- between their parts square to it.
+local function screenTurn(v, u)
+  local axis = unit(cross(minus(u, v), CAMERA_LOOK))
+  local v_across = unit(plus(v, axis, -dot(v, axis)))
+  local u_across = unit(plus(u, axis, -dot(u, axis)))
+  return quaternions.between(v_across, u_across)
+end
+
+-- Turns the camera where it stands, without rolling it, so that
+-- the point is under the screen point x, y: from the ray
+-- through the screen point onto the point, both seen in the
+-- camera's frame
 function ldraw_model.turnToward(point, x, y)
-  local across, rise = slopes(x, y)
-  local to = minus(point, g3d.camera.position)
-  local height = to[3] / vectors.magnitude(unpack(to))
-  local pitch = pitchFor(height, across, rise)
-  local ahead = math.cos(pitch) - rise * math.sin(pitch)
-  local heading = math.atan2(to[2], to[1])
-  heading = heading + math.atan2(across, ahead)
-  g3d.camera.lookInDirection(nil, nil, nil, heading, pitch)
+  local eye = g3d.camera.position
+  local seen = unit(inCamera(minus(point, eye)))
+  place(eye, turnedBy(screenTurn(screenRay(x, y), seen)))
 end
 
--- The vector v turned by the angle around the unit axis
-local function turned(v, axis, angle)
-  local c, s = math.cos(angle), math.sin(angle)
-  local side, along = cross(axis, v), dot(axis, v)
-  local result = { }
-  for k = 1, 3 do
-    local stays = axis[k] * along * (1 - c)
-    result[k] = v[k] * c + side[k] * s + stays
-  end
-  return result
-end
-
--- The camera may not look straight up or down, where the view
--- would flip. It stops this many radians short, at STEEPEST.
-local SHORT_OF_STRAIGHT = 0.01
-local STEEPEST = math.pi / 2 - SHORT_OF_STRAIGHT
-
--- The tilt, limited so the pitch stays within STEEPEST
-local function tiltWithin(pitch, tilt)
-  local low, high = -STEEPEST - pitch, STEEPEST - pitch
-  return math.max(low, math.min(high, tilt))
-end
-
--- Turns the camera around the centre, as if the model turned
--- the other way: by turn around the vertical, then by tilt
--- around the camera's right side
-function ldraw_model.orbit(centre, turn, tilt)
-  local camera = g3d.camera
-  local heading, pitch = camera.getDirectionPitch()
-  heading = heading + turn
-  tilt = tiltWithin(pitch, tilt)
-  local right = rightOf({ camera.getLookVector() })
-  right = turned(right, UP, turn)
-  local away = turned(minus(camera.position, centre), UP, turn)
-  away = turned(away, right, tilt)
-  local x, y, z = unpack(plus(centre, away, 1))
-  camera.lookInDirection(x, y, z, heading, pitch + tilt)
+-- Turns the camera around the centre the other way from the
+-- model: right turns the model to the right, around the
+-- screen's up, and down turns its front down, around the
+-- screen's right, each by about that many radians. The camera
+-- keeps its place from the centre, seen in its own frame.
+function ldraw_model.orbit(centre, right, down)
+  local away = inCamera(minus(g3d.camera.position, centre))
+  local turn = quaternions.around(0, down / 2, -right / 2)
+  local facing = turnedBy(turn)
+  local eye = plus(centre, quaternions.turned(facing, away), 1)
+  place(eye, facing)
 end
 
 -- Where the part's matrix puts the origin of its frame: the
@@ -650,11 +683,8 @@ end
 
 -- Moves the camera the distance along its look
 function ldraw_model.advance(distance)
-  local camera = g3d.camera
-  local look = { camera.getLookVector() }
-  camera.lookInDirection(
-    unpack(plus(camera.position, look, distance))
-  )
+  local look = quaternions.turned(orientation, CAMERA_LOOK)
+  place(plus(g3d.camera.position, look, distance), orientation)
 end
 
 return ldraw_model

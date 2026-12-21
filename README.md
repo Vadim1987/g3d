@@ -27,7 +27,8 @@ with the step of each. `ldraw_verts.lua` has two passes over a
 part: one gives its triangles and quads as a vertex table, like
 `g3d_objloader.lua` does for .obj files, and the other its
 lines and conditional lines. `ldraw_model.lua`
-builds on them, as described below. `ldraw.frag` shades the
+builds on them, as described below, and `quaternions.lua` has
+the turns of its camera. `ldraw.frag` shades the
 faces by their angle to a light that comes from the camera, and
 `ldraw_lines.vert` draws the lines of parts over everything, as
 strips of a fixed width on the screen, which `ldraw_lines.frag`
@@ -83,10 +84,12 @@ part's matrix. Its functions:
   point where. `originOf(part)` is the origin of the part's
   frame, and `ORIGIN` is 0, 0, 0.
 - `turnToward(point, x, y)` turns the camera where it stands so
-  the point comes under a screen point, `orbit(centre, turn,
-  tilt)` turns it around a centre, and `advance(distance)`
-  moves it along its look. The camera is never rolled: up is
-  always z.
+  the point comes under a screen point, `orbit(centre, right,
+  down)` turns it around a centre as if the model turned right
+  and down, and `advance(distance)` moves it along its look.
+  The camera's orientation is a unit quaternion, made with
+  `quaternions.lua` without trigonometry. Both turns are
+  around axes across the screen, so the camera does not roll.
 
 ## Features
 

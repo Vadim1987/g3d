@@ -406,11 +406,7 @@ local TURN_SPEED = 1 / 200
 -- gripped point stays under the pointer
 function love.mousemoved(x, y, dx, dy)
   if turning then
-    ldraw_model.orbit(
-      centre,
-      -dx * TURN_SPEED,
-      -dy * TURN_SPEED
-    )
+    ldraw_model.orbit(centre, dx * TURN_SPEED, dy * TURN_SPEED)
   elseif grip then
     ldraw_model.turnToward(grip, x, y)
   end

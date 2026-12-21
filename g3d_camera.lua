@@ -82,8 +82,8 @@ function camera.lookAt(x, y, z, x_at, y_at, z_at)
   p[1], p[2], p[3] = x, y, z
   t[1], t[2], t[3] = x_at, y_at, z_at
   local dx, dy, dz = camera.getLookVector()
-  direction = math.atan2(dy, dx)
-  pitch = math.atan2(dz, math.sqrt(dx ^ 2 + dy ^ 2))
+  direction = math.pi / 2 - math.atan2(dz, dx)
+  pitch = math.atan2(dy, math.sqrt(dx ^ 2 + dz ^ 2))
   camera.updateViewMatrix()
 end
 
