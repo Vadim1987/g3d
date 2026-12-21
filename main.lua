@@ -192,17 +192,18 @@ end
 
 addPages(MODEL, compy.ldraw.Light_Grey, 0)
 
--- The page shown, the model the camera is on, and the centre
--- that model turns around
+-- The page shown, the model the camera is on, the centre that
+-- model turns around, and the page's items that are highlighted
 local current
 local viewed
 local centre
+local highlighted
 
--- Shows the page of the index. On a page of another model the
--- camera goes to its view of that model, which turns around
--- its origin.
+-- Shows the page of the index, with none of its items
+-- highlighted. On a page of another model the camera goes to
+-- its view of that model, which turns around its origin.
 function showPage(index)
-  current = index
+  current, highlighted = index, { }
   local model = pages[index].model
   if model ~= viewed then
     viewed, centre = model, ldraw_model.ORIGIN
@@ -328,9 +329,6 @@ function itemAt(x, y)
     end
   end
 end
-
--- The items that are highlighted
-local highlighted = { }
 
 -- Highlights the item, or stops highlighting it
 function toggle(item)
