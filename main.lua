@@ -3,7 +3,8 @@
 -- submodel gets pages of its own, shown before each step that
 -- places it. The controls at the bottom and the arrow keys
 -- change the page. A click on a cell highlights its parts, and
--- the mouse turns the model and the camera. Esc leaves.
+-- a click on a part highlights that part. The mouse turns the
+-- model and the camera. Esc leaves.
 
 -- The transpiler's runtime, loaded as its edgetest does, with
 -- the matrix comparison tolerance of the LDraw spec
@@ -53,44 +54,27 @@ local CELL = 150
 -- they are.
 local WHITE = Color.white + Color.bright
 
--- The parts of the model that come in the placement: the part
--- it places, or the parts of the submodel
-function partsOf(model, placement)
-  local parts = { }
-  for _, part in ipairs(model.parts) do
-    if part.top == placement then
-      table.insert(parts, part)
-    end
-  end
-  return parts
-end
-
--- A new item of a page: a picture of the parts of its first
--- placement, its count of placements, and the parts of all of
--- them, which countItem fills
-function newItem(parts)
+-- A new item of a page, for placements like this one: a
+-- picture of the placement's parts, and the placements, which
+-- addToItem fills
+function newItem(placement)
   return {
-    picture = ldraw_model.picture(parts, CELL, VIEW),
-    count = 0,
-    parts = { }
+    picture = ldraw_model.picture(placement.parts, CELL, VIEW),
+    placements = { }
   }
 end
 
--- Counts the placement in the item of its file and colour, and
--- adds its parts. The first placement makes the item.
-function countItem(model, items, by_key, placement)
+-- Adds the placement to the item of its file and colour. The
+-- first placement makes the item.
+function addToItem(items, by_key, placement)
   local key = placement.file .. " " .. placement.colour.code
-  local parts = partsOf(model, placement)
   local item = by_key[key]
   if not item then
-    item = newItem(parts)
+    item = newItem(placement)
     by_key[key] = item
     table.insert(items, item)
   end
-  item.count = item.count + 1
-  for _, part in ipairs(parts) do
-    table.insert(item.parts, part)
-  end
+  table.insert(item.placements, placement)
 end
 
 -- What the model places itself in the step
@@ -105,10 +89,10 @@ function placedIn(model, step)
 end
 
 -- The items of the placements, one for each file and colour
-function itemsOf(model, placed)
+function itemsOf(placed)
   local items, by_key = { }, { }
   for _, placement in ipairs(placed) do
-    countItem(model, items, by_key, placement)
+    addToItem(items, by_key, placement)
   end
   return items
 end
@@ -163,7 +147,7 @@ function newPage(model, step, up)
     up = up,
     parts = partsUpTo(model, step),
     placed = placed,
-    items = itemsOf(model, placed)
+    items = itemsOf(placed)
   }
 end
 
@@ -194,13 +178,13 @@ end
 
 addPages(MODEL, compy.ldraw.Light_Grey, 0)
 
--- The page shown, and its items that are highlighted
+-- The page shown, and the placements that are highlighted
 local current
 local highlighted
 
--- Shows the page of the index, with none of its items
--- highlighted, and the camera in the view of the page's model,
--- as it was left there
+-- Shows the page of the index, with nothing highlighted, and
+-- the camera in the view of the page's model, as it was left
+-- there
 function showPage(index)
   current, highlighted = index, { }
   ldraw_model.useView(pages[index].model.view)
@@ -334,12 +318,31 @@ function itemAt(x, y)
   end
 end
 
--- Highlights the item, or stops highlighting it
+-- Whether any of the item's placements is highlighted
+function isHighlighted(item)
+  for _, placement in ipairs(item.placements) do
+    if highlighted[placement] then
+      return true
+    end
+  end
+  return false
+end
+
+-- Marks all of the item's placements: true highlights them,
+-- and nil takes them out of the highlighted ones
+function markItem(item, mark)
+  for _, placement in ipairs(item.placements) do
+    highlighted[placement] = mark
+  end
+end
+
+-- Highlights the item, or stops highlighting it if any of its
+-- placements is highlighted
 function toggle(item)
-  if highlighted[item] then
-    highlighted[item] = nil
+  if isHighlighted(item) then
+    markItem(item, nil)
   else
-    highlighted[item] = true
+    markItem(item, true)
   end
 end
 
@@ -376,18 +379,19 @@ function dragView(x, y)
   ldraw_model.turnToward(grip.direction, x, y)
 end
 
--- A click on the view at x, y. On a part it makes the part's
--- origin the centre the model turns around. Beside the model
--- it stops all highlighting.
+-- A click on the view at x, y. It leaves highlighted only the
+-- placement of the part there, and makes the part's origin the
+-- centre the model turns around. Beside the model it leaves
+-- nothing highlighted.
 function clickView(x, y)
   local part = ldraw_model.pick(
     pages[current].parts,
     ldraw_model.ray(x, y)
   )
+  highlighted = { }
   if part then
+    highlighted[part.top] = true
     pages[current].model.centre = ldraw_model.originOf(part)
-  else
-    highlighted = { }
   end
 end
 
@@ -504,13 +508,13 @@ function drawScene(page)
   ldraw_model.stopDrawing()
 end
 
--- Draws the lines of the highlighted items into lines
+-- Draws the lines of the highlighted placements into lines
 function drawHighlights()
   gfx.setCanvas(lines)
   gfx.clear(0, 0, 0, 0)
   gfx.setColor(Color[HIGHLIGHT])
-  for item in pairs(highlighted) do
-    ldraw_model.drawLines(item.parts, HIGHLIGHT_WIDTH)
+  for placement in pairs(highlighted) do
+    ldraw_model.drawLines(placement.parts, HIGHLIGHT_WIDTH)
   end
   gfx.setCanvas()
 end
@@ -539,12 +543,12 @@ function drawItem(item, cell)
   gfx.setColor(Color[WHITE])
   gfx.draw(item.picture, cell.x, cell.y)
   local frame = Color.black
-  if highlighted[item] then
+  if isHighlighted(item) then
     frame = HIGHLIGHT
   end
   gfx.setColor(Color[frame])
   gfx.rectangle("line", cell.x, cell.y, cell.w, cell.h)
-  local count = "x" .. item.count
+  local count = "x" .. #(item.placements)
   gfx.print(count, cell.x + MARGIN, cell.y + MARGIN)
 end
 

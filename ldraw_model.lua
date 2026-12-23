@@ -252,16 +252,20 @@ local function partOf(placement, top)
   }
 end
 
--- Adds a placement to the model: to its parts if it is a part,
--- and to what it places itself if it is placed by the model
+-- Adds a placement to the model: to what it places itself if
+-- it is placed by the model, and to its parts if it is a part.
+-- What the model places keeps the parts that come in it.
 local function addPlacement(model, placement)
   local top = topOf(placement)
   model.steps = math.max(model.steps, top.step)
-  if placement.file:find("^dat_") then
-    table.insert(model.parts, partOf(placement, top))
+  if placement == top then
+    top.parts = { }
+    table.insert(model.placed, top)
   end
-  if not placement.within then
-    table.insert(model.placed, placement)
+  if placement.file:find("^dat_") then
+    local part = partOf(placement, top)
+    table.insert(model.parts, part)
+    table.insert(top.parts, part)
   end
 end
 

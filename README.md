@@ -12,12 +12,13 @@ the model after one step, and on the right what the step adds,
 with the count of each part. A submodel gets pages of its own.
 The controls at the bottom and the arrow keys change the page. A
 click on a cell draws the lines of its parts over the model, and
-a click beside the model clears them. A click on a part makes it
-the centre the model turns around. Dragging, on the model or
-beside it, turns the camera so what was pressed stays under the
-pointer. The right button, or the left one with Shift, turns the
-model, and the wheel moves the camera forward and back. Esc
-leaves the program.
+a click beside the model clears them. A click on a part draws
+only the lines of that part, or of the whole submodel it comes
+in, and makes it the centre the model turns around. Dragging, on
+the model or beside it, turns the camera so what was pressed
+stays under the pointer. The right button, or the left one with
+Shift, turns the model, and the wheel moves the camera forward
+and back. Esc leaves the program.
 
 The model is LDraw files made into Lua by the LDraw to Lua
 transpiler. They run in the transpiler's runtime, `ldraw.lua`
@@ -64,8 +65,8 @@ with each part's matrix. Its functions:
 - `new(file, colour)`: the model of a loaded file, in its own
   frame. Its `parts` each have a shape, a matrix and `top`, the
   placement of the model they come in, whose `step` is their
-  step. `placed` is what the model places itself, and `steps`
-  is its number of steps.
+  step. `placed` is what the model places itself, each with the
+  `parts` that come in it, and `steps` is its number of steps.
 - `viewOf(parts, direction)`: a view of the parts, with the eye
   in the direction from their middle, near enough for all of
   them to fit, looking back at the middle. A view is where the
