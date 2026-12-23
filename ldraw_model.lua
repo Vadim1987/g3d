@@ -326,13 +326,23 @@ local view = {
   turn = quaternions.NONE
 }
 
+-- The vector v of the camera's frame, seen in the world
+local function inWorld(v)
+  return quaternions.turned(v, unpack(view.turn))
+end
+
+-- The vector v of the world, seen in the camera's frame
+local function inCamera(v)
+  local w, x, y, z = quaternions.conjugate(unpack(view.turn))
+  return quaternions.turned(v, w, x, y, z)
+end
+
 -- Puts g3d's camera where the view has it
 local function show()
-  local camera, turn = g3d.camera, view.turn
-  local look = quaternions.turned(CAMERA_LOOK, unpack(turn))
+  local camera = g3d.camera
   camera.position = view.eye
-  camera.target = plus(view.eye, look, 1)
-  camera.up = quaternions.turned(CAMERA_UP, unpack(turn))
+  camera.target = plus(view.eye, inWorld(CAMERA_LOOK), 1)
+  camera.up = inWorld(CAMERA_UP)
   camera.updateViewMatrix()
 end
 
@@ -510,10 +520,9 @@ end
 -- The ray from the camera through the screen point x, y: where
 -- it starts, and its direction, a unit vector
 function ldraw_model.ray(x, y)
-  local ahead = screenRay(x, y)
   return {
-    start = { unpack(view.eye) },
-    direction = quaternions.turned(ahead, unpack(view.turn))
+    start = view.eye,
+    direction = inWorld(screenRay(x, y))
   }
 end
 
@@ -647,12 +656,6 @@ local function turnedBy(w, x, y, z)
   return { quaternions.normalized(w, x, y, z) }
 end
 
--- The vector v of the world, seen in the camera's frame
-local function inCamera(v)
-  local w, x, y, z = quaternions.conjugate(unpack(view.turn))
-  return quaternions.turned(v, w, x, y, z)
-end
-
 -- The turn of the unit vector v onto the unit vector u in the
 -- camera's frame, around an axis across the screen, so the
 -- camera does not roll. The axis is square to the look and to
@@ -702,9 +705,8 @@ end
 
 -- Moves the camera the distance along its look
 function ldraw_model.advance(distance)
-  local eye, turn = view.eye, view.turn
-  local look = quaternions.turned(CAMERA_LOOK, unpack(turn))
-  place(plus(eye, look, distance), turn)
+  local eye = plus(view.eye, inWorld(CAMERA_LOOK), distance)
+  place(eye, view.turn)
 end
 
 return ldraw_model
