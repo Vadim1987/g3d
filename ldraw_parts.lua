@@ -2,7 +2,8 @@
 -- the step each placement comes in. Models and submodels are
 -- ldr_ files and parts are dat_ files, as in LDraw: the pass
 -- goes into models but not into parts. Its models hold only
--- placements and steps, so it has callbacks for nothing else.
+-- placements, steps and a description, so it has callbacks for
+-- nothing else.
 
 local ldraw_files = require("ldraw_files")
 local ldraw_frame = require("ldraw_frame")
@@ -49,6 +50,8 @@ ldraw_files.addPlacements(PARTS_CALLBACKS, enter)
 function PARTS_CALLBACKS.STEP()
   step = step + 1
 end
+
+PARTS_CALLBACKS.descr = ignore
 
 -- compy.ldraw's metatable while this pass runs
 local PARTS_PASS = { __index = PARTS_CALLBACKS }

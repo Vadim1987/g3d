@@ -15,16 +15,23 @@ local ldraw_frame = require("ldraw_frame")
 
 -- Meta commands, which the pass skips
 local METAS = {
-  "LDRAW_ORG",
   "STEP",
   "CLEAR",
   "PAUSE",
   "SAVE",
   "WRITE",
   "PRINT",
+  "TEXMAP_PLANAR",
+  "TEXMAP_END"
+}
+
+-- Commands that tell about a file, which the pass skips
+local NOTES = {
+  "LDRAW_ORG",
   "CATEGORY",
   "PREVIEW",
-  "KEYWORD"
+  "KEYWORD",
+  "descr"
 }
 
 -- The commands of each pass
@@ -159,6 +166,7 @@ local function passOf(callbacks, skipped)
   ldraw_files.addPlacements(callbacks, enter)
   skipAll(callbacks, skipped)
   skipAll(callbacks, METAS)
+  skipAll(callbacks, NOTES)
   for name in pairs(BFC_DEFAULTS) do
     callbacks[name] = ignore
   end

@@ -1,6 +1,6 @@
 dat_64179s01 = function(...)
 local MAIN_COLOR, M, T, W = ...
--- ~Technic Beam  7 x  5 with Open Centre  5 x  3 Quarter
+descr("~Technic Beam  7 x  5 with Open Centre  5 x  3 Quarter")
 -- Name: s\64179s01.dat
 -- Author: Santeri Piippo [arezey]
 LDRAW_ORG("Subpart") -- UPDATE 2023-05
@@ -943,7 +943,7 @@ end
 
 dat_64179 = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Technic Beam  7 x  5 with Open Center  5 x  3
+descr("Technic Beam  7 x  5 with Open Center  5 x  3")
 -- Name: 64179.dat
 -- Author: Santeri Piippo [arezey]
 LDRAW_ORG("Part") -- UPDATE 2012-03
@@ -2070,7 +2070,7 @@ end
 
 dat_2780 = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Technic Pin with Friction and Slots
+descr("Technic Pin with Friction and Slots")
 -- Name: 2780.dat
 -- Author: Guy Vivan [guyvivan]
 LDRAW_ORG("Part") -- UPDATE 2009-02
@@ -2091,7 +2091,7 @@ end
 
 dat_32523s01 = function(...)
 local MAIN_COLOR, M, T, W = ...
--- ~Technic Beam  3 without Side
+descr("~Technic Beam  3 without Side")
 -- Name: s\32523s01.dat
 -- Author: Philippe Hurbain [Philo]
 LDRAW_ORG("Subpart") -- UPDATE 2022-02
@@ -2162,7 +2162,7 @@ end
 
 dat_32523 = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Technic Beam  3
+descr("Technic Beam  3")
 -- Name: 32523.dat
 -- Author: Tim Gould [timgould]
 LDRAW_ORG("Part") -- UPDATE 2022-02
@@ -2198,7 +2198,7 @@ end
 
 dat_14720 = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Technic Beam  5 x  3 H-shaped
+descr("Technic Beam  5 x  3 H-shaped")
 -- Name: 14720.dat
 -- Author: Philippe Hurbain [Philo]
 LDRAW_ORG("Part") -- UPDATE 2013-02
@@ -3430,7 +3430,7 @@ end
 
 dat_32278 = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Technic Beam 15
+descr("Technic Beam 15")
 -- Name: 32278.dat
 -- Author: Ishino Keiichiro
 LDRAW_ORG("Part") -- UPDATE 2025-09
@@ -3573,7 +3573,7 @@ end
 
 dat_32526s01 = function(...)
 local MAIN_COLOR, M, T, W = ...
--- ~Technic Beam  3 x  5 Bent 90 without Short Face
+descr("~Technic Beam  3 x  5 Bent 90 without Short Face")
 -- Name: s\32526s01.dat
 -- Author: Philippe Hurbain [Philo]
 LDRAW_ORG("Subpart") -- UPDATE 2023-02
@@ -3963,7 +3963,7 @@ end
 
 dat_32526 = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Technic Beam  3 x  5 Bent 90
+descr("Technic Beam  3 x  5 Bent 90")
 -- Name: 32526.dat
 -- Author: Jonathan P. Brown
 LDRAW_ORG("Part") -- UPDATE 2023-02
@@ -4009,7 +4009,7 @@ end
 
 dat_40490 = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Technic Beam  9
+descr("Technic Beam  9")
 -- Name: 40490.dat
 -- Author: Ross Crawford [rosco]
 LDRAW_ORG("Part") -- UPDATE 2025-09
@@ -4123,8 +4123,9 @@ end
 
 dat_15100s01 = function(...)
 local MAIN_COLOR, M, T, W = ...
--- ~Technic Pin with Friction with Perpendicular Pin Hole
-  -- without Pin
+descr(
+  "~Technic Pin with Friction with Perpendicular Pin Hole without Pin"
+)
 -- Name: s\15100s01.dat
 -- Author: Philippe Hurbain [Philo]
 LDRAW_ORG("Subpart") -- UPDATE 2022-05
@@ -4281,7 +4282,9 @@ end
 
 dat_65487 = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Technic Pin with Friction with Perpendicular Pin Hole Type 2
+descr(
+  "Technic Pin with Friction with Perpendicular Pin Hole Type 2"
+)
 -- Name: 65487.dat
 -- Author: Philippe Hurbain [Philo]
 LDRAW_ORG("Part") -- UPDATE 2022-05
@@ -4340,7 +4343,7 @@ end
 
 dat_32525 = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Technic Beam 11
+descr("Technic Beam 11")
 -- Name: 32525.dat
 -- Author: Philippe Hurbain [Philo]
 LDRAW_ORG("Part") -- UPDATE 2025-09
@@ -4472,7 +4475,7 @@ end
 
 dat_32002 = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Technic Pin  3/4
+descr("Technic Pin  3/4")
 -- Name: 32002.dat
 -- Author: James Jessiman
 LDRAW_ORG("Part") -- UPDATE 2009-01
@@ -4495,7 +4498,7 @@ end
 
 dat_32017 = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Technic Beam  5 x  0.5
+descr("Technic Beam  5 x  0.5")
 -- Name: 32017.dat
 -- Author: Lutz Uhlmann [El-Lutzo]
 LDRAW_ORG("Part") -- UPDATE 2009-01
@@ -4585,7 +4588,7 @@ end
 
 dat_3673 = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Technic Pin
+descr("Technic Pin")
 -- Name: 3673.dat
 -- Author: James Jessiman
 LDRAW_ORG("Part") -- UPDATE 2012-02
@@ -4606,7 +4609,7 @@ end
 
 dat_ef09086rotor = function(...)
 local MAIN_COLOR, M, T, W = ...
--- ELECFREAKS 9g 360 Degrees Building Block Servo Rotor
+descr("ELECFREAKS 9g 360 Degrees Building Block Servo Rotor")
 -- Name: ef09086rotor.dat
 -- Author: Daniel A. Nagy [nagydani]
 LDRAW_ORG("Unofficial_Part")
@@ -4624,7 +4627,7 @@ end
 
 dat_ef09086handle = function(...)
 local MAIN_COLOR, M, T, W = ...
--- ~Geekservo handle
+descr("~Geekservo handle")
 -- Name: s\ef09086handle.dat
 -- Author: Daniel A. Nagy [nagydani]
 LDRAW_ORG("Unofficial_Subpart")
@@ -4874,7 +4877,7 @@ end
 
 dat_ef09086bar = function(...)
 local MAIN_COLOR, M, T, W = ...
--- ~
+descr("~")
 -- Name: s\ef09086bar.dat
 -- Author: Daniel A. Nagy [nagydani]
 LDRAW_ORG("Unofficial_Subpart")
@@ -5009,7 +5012,7 @@ end
 
 dat_ef09086bars = function(...)
 local MAIN_COLOR, M, T, W = ...
--- ~
+descr("~")
 -- Name: s\ef09086bars.dat
 -- Author: Daniel A. Nagy [nagydani]
 LDRAW_ORG("Unofficial_Subpart")
@@ -5043,7 +5046,7 @@ end
 
 dat_ef09086side = function(...)
 local MAIN_COLOR, M, T, W = ...
--- ~
+descr("~")
 -- Name: s\ef09086side.dat
 -- Author: Daniel A. Nagy [nagydani]
 LDRAW_ORG("Unofficial_Subpart")
@@ -5193,7 +5196,7 @@ end
 
 dat_ef09086body = function(...)
 local MAIN_COLOR, M, T, W = ...
--- ELECFREAKS 9g 360 Degrees Building Block Servo body
+descr("ELECFREAKS 9g 360 Degrees Building Block Servo body")
 -- Name: ef09086body.dat
 -- Author: Daniel A. Nagy [nagydani]
 LDRAW_ORG("Unofficial_Part")
@@ -5259,7 +5262,7 @@ end
 
 dat_60483s01 = function(...)
 local MAIN_COLOR, M, T, W = ...
--- ~Technic Beam  2 Liftarm without Side
+descr("~Technic Beam  2 Liftarm without Side")
 -- Name: s\60483s01.dat
 -- Author: Jens Brühl [jb70]
 LDRAW_ORG("Subpart") -- UPDATE 2022-04
@@ -5307,7 +5310,7 @@ end
 
 dat_60483 = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Technic Beam  2 Liftarm
+descr("Technic Beam  2 Liftarm")
 -- Name: 60483.dat
 -- Author: Philippe Hurbain [Philo]
 LDRAW_ORG("Part") -- UPDATE 2022-04
@@ -5345,7 +5348,7 @@ end
 
 dat_microbitv2_contact = function(...)
 local MAIN_COLOR, M, T, W = ...
--- ~
+descr("~")
 -- Name: s\microbitv2_contact.dat
 -- Author: Daniel A. Nagy [nagydani]
 LDRAW_ORG("Unofficial_Subpart")
@@ -5361,7 +5364,7 @@ end
 
 dat_microbitv2_face = function(...)
 local MAIN_COLOR, M, T, W = ...
--- BBC micro:bit PCB without texture
+descr("BBC micro:bit PCB without texture")
 -- Name: s\microbitv2_face.dat
 -- Author: Daniel A. Nagy [nagydani]
 LDRAW_ORG("Unofficial_Subpart")
@@ -5654,7 +5657,7 @@ end
 
 dat_microbitv2_pcbnotch = function(...)
 local MAIN_COLOR, M, T, W = ...
--- ~
+descr("~")
 -- Name: s\microbitv2_pcbnotch.dat
 -- Author: Daniel A. Nagy [nagydani]
 LDRAW_ORG("Unofficial_Subpart")
@@ -5737,7 +5740,7 @@ end
 
 dat_microbitv2_pcbedge = function(...)
 local MAIN_COLOR, M, T, W = ...
--- BBC micro:bit PCB without texture
+descr("BBC micro:bit PCB without texture")
 -- Name: s\microbitv2_pcbedge.dat
 -- Author: Daniel A. Nagy [nagydani]
 LDRAW_ORG("Unofficial_Subpart")
@@ -5928,7 +5931,7 @@ end
 
 dat_microswitch = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Surface mounted micro-switch
+descr("Surface mounted micro-switch")
 -- Name: microswitch.dat
 -- Author: Daniel A. Nagy [nagydani]
 LDRAW_ORG("Unofficial_Part")
@@ -5952,7 +5955,7 @@ end
 
 dat_microbitv2 = function(...)
 local MAIN_COLOR, M, T, W = ...
--- BBC micro:bit v2
+descr("BBC micro:bit v2")
 -- Name: microbitv2.dat
 -- Author: Daniel A. Nagy [nagydani]
 LDRAW_ORG("Unofficial_Part")
@@ -5960,15 +5963,39 @@ LDRAW_ORG("Unofficial_Part")
 
 W = BFC_CERTIFY(W, 1)
 
--- !TEXMAP START PLANAR -66 -2 105 66 -2 105 -66 -2 0
-  -- microbitv2_front.png
+TEXMAP_PLANAR(
+  M,
+  T,
+  "microbitv2_front.png",
+  -66,
+  -2,
+  105,
+  66,
+  -2,
+  105,
+  -66,
+  -2,
+  0
+)
 placeN(M, T, W, dat_microbitv2_face, MAIN_COLOR, -65, -2, 0)
--- !TEXMAP END
+TEXMAP_END()
 placeN(M, T, W, dat_microbitv2_pcbedge, Light_Grey, -65, -2, 0)
--- !TEXMAP START PLANAR 66 2 105 -66 2 105 66 2 0
-  -- microbitv2_back.png
+TEXMAP_PLANAR(
+  M,
+  T,
+  "microbitv2_back.png",
+  66,
+  2,
+  105,
+  -66,
+  2,
+  105,
+  66,
+  2,
+  0
+)
 place(M, T, W, dat_microbitv2_face, Light_Grey, 65, 2, 0, 3)
--- !TEXMAP END
+TEXMAP_END()
 placeN(M, T, W, dat_microswitch, Black, -51, -2, 50)
 placeN(M, T, W, dat_microswitch, Black, 51, -2, 50)
 place(M, T, W, dat_microswitch, Black, -25, 2, 97, 18)
@@ -5977,7 +6004,7 @@ end
 
 dat_microbit_nut = function(...)
 local MAIN_COLOR, M, T, W = ...
--- ~Contact Nut for micro:bit
+descr("~Contact Nut for micro:bit")
 -- Name: s\microbit_nut.dat
 -- Author: Daniel A. Nagy [nagydani]
 LDRAW_ORG("Unofficial_Subpart")
@@ -6005,7 +6032,7 @@ end
 
 dat_ef03423handlesfc = function(...)
 local MAIN_COLOR, M, T, W = ...
--- ~
+descr("~")
 -- Name: s\ef03423handlesfc.dat
 -- Author: Daniel A. Nagy [nagydani]
 LDRAW_ORG("Unofficial_Subpart")
@@ -6088,7 +6115,7 @@ end
 
 dat_ef03423handle = function(...)
 local MAIN_COLOR, M, T, W = ...
--- ~PCB Handle for ring:bit2
+descr("~PCB Handle for ring:bit2")
 -- Name: s\ef03423handle.dat
 -- Author: Daniel A. Nagy [nagydani]
 LDRAW_ORG("Unofficial_Subpart")
@@ -6191,7 +6218,7 @@ end
 
 dat_jumperpin = function(...)
 local MAIN_COLOR, M, T, W = ...
--- ~PCB Jumper pin
+descr("~PCB Jumper pin")
 -- Name: s\jumperpin.dat
 -- Author: Daniel A. Nagy [nagydani]
 LDRAW_ORG("Unofficial_Subpart")
@@ -6433,7 +6460,7 @@ end
 
 dat_servopins = function(...)
 local MAIN_COLOR, M, T, W = ...
--- ~PCB Servo pins
+descr("~PCB Servo pins")
 -- Name: s\servopins.dat
 -- Author: Daniel A. Nagy [nagydani]
 LDRAW_ORG("Unofficial_Subpart")
@@ -6449,7 +6476,7 @@ end
 
 dat_ef03423 = function(...)
 local MAIN_COLOR, M, T, W = ...
--- ELECFREAKS ring:bit 2
+descr("ELECFREAKS ring:bit 2")
 -- Name: ef03423.dat
 -- Author: Daniel A. Nagy [nagydani]
 LDRAW_ORG("Unofficial_Part")
@@ -6649,7 +6676,7 @@ end
 
 dat_microbit_screw = function(...)
 local MAIN_COLOR, M, T, W = ...
--- ~
+descr("~")
 -- Name: s\microbit_screw.dat
 -- Author: Daniel A. Nagy [nagydani]
 LDRAW_ORG("Unofficial_Subpart")
@@ -6705,7 +6732,7 @@ end
 
 dat_ef03423microbit = function(...)
 local MAIN_COLOR, M, T, W = ...
--- ELECFREAKS ring:bit 2 with micro:bit v2
+descr("ELECFREAKS ring:bit 2 with micro:bit v2")
 -- Name: ef03423microbit.dat
 -- Author: Daniel A. Nagy [nagydani]
 -- !LDRAW_ORG
@@ -6772,7 +6799,7 @@ end
 
 dat_41239 = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Technic Beam 13
+descr("Technic Beam 13")
 -- Name: 41239.dat
 -- Author: Guy Vivan [guyvivan]
 LDRAW_ORG("Part") -- UPDATE 2025-09

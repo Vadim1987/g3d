@@ -1,6 +1,6 @@
 dat_4_4edge = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Circle 1.0
+descr("Circle 1.0")
 -- Name: 4-4edge.dat
 -- Author: James Jessiman
 LDRAW_ORG("Primitive") -- UPDATE 2017-01
@@ -37,7 +37,7 @@ end
 
 dat_4_4ring3 = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Ring  3 x 1.0
+descr("Ring  3 x 1.0")
 -- Name: 4-4ring3.dat
 -- Author: James Jessiman
 LDRAW_ORG("Primitive") -- UPDATE 2009-01
@@ -348,7 +348,7 @@ end
 
 dat_4_4cyli = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Cylinder 1.0
+descr("Cylinder 1.0")
 -- Name: 4-4cyli.dat
 -- Author: James Jessiman
 LDRAW_ORG("Primitive") -- UPDATE 2005-01
@@ -917,7 +917,7 @@ end
 
 dat_peghole = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Peg Hole End
+descr("Peg Hole End")
 -- Name: peghole.dat
 -- Author: James Jessiman
 LDRAW_ORG("Primitive") -- UPDATE 2010-01
@@ -957,7 +957,7 @@ end
 
 dat_4_4ring8 = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Ring  8 x 1.0
+descr("Ring  8 x 1.0")
 -- Name: 4-4ring8.dat
 -- Author: Steffen [Steffen]
 LDRAW_ORG("Primitive") -- UPDATE 2012-01
@@ -1265,7 +1265,7 @@ end
 
 dat_connhole = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Technic Connector Hole Long
+descr("Technic Connector Hole Long")
 -- Name: connhole.dat
 -- Author: Magnus Forsberg [MagFors]
 LDRAW_ORG("Primitive") -- UPDATE 2024-01
@@ -1301,7 +1301,7 @@ end
 
 dat_2_4ndis = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Disc Negative 0.5
+descr("Disc Negative 0.5")
 -- Name: 2-4ndis.dat
 -- Author: James Jessiman
 LDRAW_ORG("Primitive") -- UPDATE 2012-01
@@ -1387,7 +1387,7 @@ end
 
 dat_2_4cyli = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Cylinder 0.5
+descr("Cylinder 0.5")
 -- Name: 2-4cyli.dat
 -- Author: James Jessiman
 LDRAW_ORG("Primitive") -- UPDATE 2005-01
@@ -1699,7 +1699,7 @@ end
 
 dat_2_4edge = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Circle 0.5
+descr("Circle 0.5")
 -- Name: 2-4edge.dat
 -- Author: James Jessiman
 LDRAW_ORG("Primitive") -- UPDATE 2017-01
@@ -1726,7 +1726,7 @@ end
 
 dat_rect2p = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Rectangle with 2 Parallel Edges
+descr("Rectangle with 2 Parallel Edges")
 -- Name: rect2p.dat
 -- Author: Donald Sutter [technog]
 LDRAW_ORG("Primitive") -- UPDATE 2010-01
@@ -1767,7 +1767,7 @@ end
 
 dat_connhol2 = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Technic Connector Hole Long with Extended End
+descr("Technic Connector Hole Long with Extended End")
 -- Name: connhol2.dat
 -- Author: Santeri Piippo [arezey]
 LDRAW_ORG("Primitive") -- UPDATE 2010-01
@@ -1854,7 +1854,7 @@ end
 
 dat_1_8ring9 = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Ring  9 x 0.125
+descr("Ring  9 x 0.125")
 -- Name: 1-8ring9.dat
 -- Author: Steffen [Steffen]
 LDRAW_ORG("Primitive") -- UPDATE 2012-01
@@ -1910,7 +1910,7 @@ end
 
 dat_1_16edge = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Circle 0.0625
+descr("Circle 0.0625")
 -- Name: 1-16edge.dat
 -- Author: Marc Klein [marckl]
 LDRAW_ORG("Primitive") -- UPDATE 2017-01
@@ -1931,7 +1931,7 @@ end
 
 dat_1_8ndis = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Disc Negative 0.125
+descr("Disc Negative 0.125")
 -- Name: 1-8ndis.dat
 -- Author: James Jessiman
 LDRAW_ORG("Primitive") -- UPDATE 2012-01
@@ -1968,7 +1968,7 @@ end
 
 dat_1_16cyli = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Cylinder 0.0625
+descr("Cylinder 0.0625")
 -- Name: 1-16cyli.dat
 -- Author: Marc Klein [marckl]
 LDRAW_ORG("Primitive") -- UPDATE 2005-01
@@ -2040,7 +2040,7 @@ end
 
 dat_1_16cylo = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Cylinder Open 0.0625
+descr("Cylinder Open 0.0625")
 -- Name: 1-16cylo.dat
 -- Author: Max Martin Richter [MMR1988]
 LDRAW_ORG("Primitive") -- UPDATE 2014-01
@@ -2058,7 +2058,7 @@ end
 
 dat_8_3_8edge = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Lo-Res Circle 0.375
+descr("Lo-Res Circle 0.375")
 -- Name: 8\3-8edge.dat
 -- Author: Philippe Hurbain [Philo]
 LDRAW_ORG("8_Primitive") -- UPDATE 2020-01
@@ -2077,7 +2077,7 @@ end
 
 dat_8_3_8cyli = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Lo-Res Cylinder 0.375
+descr("Lo-Res Cylinder 0.375")
 -- Name: 8\3-8cyli.dat
 -- Author: Philippe Hurbain [Philo]
 LDRAW_ORG("8_Primitive") -- UPDATE 2020-01
@@ -2197,7 +2197,7 @@ end
 
 dat_8_3_8cylo = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Lo-Res Cylinder Open 0.375
+descr("Lo-Res Cylinder Open 0.375")
 -- Name: 8\3-8cylo.dat
 -- Author: Philippe Hurbain [Philo]
 LDRAW_ORG("8_Primitive") -- UPDATE 2020-01
@@ -2215,7 +2215,7 @@ end
 
 dat_8_3_8chrd = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Lo-Res Chord 0.375
+descr("Lo-Res Chord 0.375")
 -- Name: 8\3-8chrd.dat
 -- Author: Philippe Hurbain [Philo]
 LDRAW_ORG("8_Primitive") -- UPDATE 2020-01
@@ -2249,7 +2249,7 @@ end
 
 dat_1_16tang = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Disc Negative Tangent 0.0625
+descr("Disc Negative Tangent 0.0625")
 -- Name: 1-16tang.dat
 -- Author: Gerald Lasser [GeraldLasser]
 LDRAW_ORG("Primitive") -- UPDATE 2020-02
@@ -2279,7 +2279,9 @@ end
 
 dat_npeghol7 = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Technic Peg Hole Negative 0.5 without Top Surface Extensions
+descr(
+  "Technic Peg Hole Negative 0.5 without Top Surface Extensions"
+)
 -- Name: npeghol7.dat
 -- Author: Max Murtazin [SwampKryakwa]
 LDRAW_ORG("Primitive") -- UPDATE 2024-02
@@ -2761,7 +2763,9 @@ end
 
 dat_npeghol7a = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Technic Peg Hole Negative 0.5 with Top Surface Extensions
+descr(
+  "Technic Peg Hole Negative 0.5 with Top Surface Extensions"
+)
 -- Name: npeghol7a.dat
 -- Author: Max Murtazin [SwampKryakwa]
 LDRAW_ORG("Primitive") -- UPDATE 2024-02
@@ -2853,7 +2857,7 @@ end
 
 dat_npeghol2 = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Technic Peg Hole Negative with Top Surface Extensions
+descr("Technic Peg Hole Negative with Top Surface Extensions")
 -- Name: npeghol2.dat
 -- Author: Orion Pobursky [OrionP]
 LDRAW_ORG("Primitive") -- UPDATE 2023-01
@@ -2883,7 +2887,7 @@ end
 
 dat_1_4cyli = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Cylinder 0.25
+descr("Cylinder 0.25")
 -- Name: 1-4cyli.dat
 -- Author: James Jessiman
 LDRAW_ORG("Primitive") -- UPDATE 2012-01
@@ -3026,7 +3030,7 @@ end
 
 dat_3_16cyli = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Cylinder 0.1875
+descr("Cylinder 0.1875")
 -- Name: 3-16cyli.dat
 -- Author: Mark Kennedy [mkennedy]
 LDRAW_ORG("Primitive") -- UPDATE 2005-01
@@ -3166,7 +3170,7 @@ end
 
 dat_3_16ndis = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Disc Negative 0.1875
+descr("Disc Negative 0.1875")
 -- Name: 3-16ndis.dat
 -- Author: Magnus Forsberg [MagFors]
 LDRAW_ORG("Primitive") -- UPDATE 2024-01
@@ -3216,7 +3220,7 @@ end
 
 dat_3_16edge = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Circle 0.1875
+descr("Circle 0.1875")
 -- Name: 3-16edge.dat
 -- Author: Donald Sutter [technog]
 LDRAW_ORG("Primitive") -- UPDATE 2017-01
@@ -3239,8 +3243,9 @@ end
 
 dat_npeghol19 = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Technic Peg Hole Negative for Alternate Beam Type 3 Top Half
-  -- without Extensions
+descr(
+  "Technic Peg Hole Negative for Alternate Beam Type 3 Top Half without Extensions"
+)
 -- Name: npeghol19.dat
 -- Author: Max Murtazin [SwampKryakwa]
 LDRAW_ORG("Primitive") -- UPDATE 2023-01
@@ -3840,7 +3845,7 @@ end
 
 dat_4_4ndis = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Disc Negative 1.0
+descr("Disc Negative 1.0")
 -- Name: 4-4ndis.dat
 -- Author: James Jessiman
 LDRAW_ORG("Primitive") -- UPDATE 2012-01
@@ -4018,7 +4023,7 @@ end
 
 dat_2_4ring9 = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Ring  9 x 0.5
+descr("Ring  9 x 0.5")
 -- Name: 2-4ring9.dat
 -- Author: Willy Tschager [Holly-Wood]
 LDRAW_ORG("Primitive") -- UPDATE 2024-01
@@ -4181,7 +4186,7 @@ end
 
 dat_1_4ndis = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Disc Negative 0.25
+descr("Disc Negative 0.25")
 -- Name: 1-4ndis.dat
 -- Author: James Jessiman
 LDRAW_ORG("Primitive") -- UPDATE 2012-01
@@ -4234,7 +4239,7 @@ end
 
 dat_rect1 = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Rectangle with 1 Edge
+descr("Rectangle with 1 Edge")
 -- Name: rect1.dat
 -- Author: Chris Dee [cwdee]
 LDRAW_ORG("Primitive") -- UPDATE 2010-01
@@ -4274,7 +4279,7 @@ end
 
 dat_1_4edge = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Circle 0.25
+descr("Circle 0.25")
 -- Name: 1-4edge.dat
 -- Author: James Jessiman
 LDRAW_ORG("Primitive") -- UPDATE 2017-01
@@ -4297,7 +4302,7 @@ end
 
 dat_box3u5p = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Box with  3 Faces without  5 Edges
+descr("Box with  3 Faces without  5 Edges")
 -- Name: box3u5p.dat
 -- Author: Willy Tschager [Holly-Wood]
 LDRAW_ORG("Primitive") -- UPDATE 2024-01
@@ -4362,7 +4367,7 @@ end
 
 dat_rect2a = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Rectangle with 2 Adjacent Edges
+descr("Rectangle with 2 Adjacent Edges")
 -- Name: rect2a.dat
 -- Author: Chris Dee [cwdee]
 LDRAW_ORG("Primitive") -- UPDATE 2010-01
@@ -4403,7 +4408,7 @@ end
 
 dat_3_16tndis = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Disc Negative Truncated 0.1875
+descr("Disc Negative Truncated 0.1875")
 -- Name: 3-16tndis.dat
 -- Author: Massimo Maso [Sirio]
 LDRAW_ORG("Primitive") -- UPDATE 2022-02
@@ -4463,8 +4468,9 @@ end
 
 dat_npeghol8 = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Technic Peg Hole Negative for Alternate Beam Type 1 Half
-  -- without Extensions
+descr(
+  "Technic Peg Hole Negative for Alternate Beam Type 1 Half without Extensions"
+)
 -- Name: npeghol8.dat
 -- Author: Philippe Hurbain [Philo]
 LDRAW_ORG("Primitive") -- UPDATE 2023-01
@@ -5147,8 +5153,9 @@ end
 
 dat_npeghol10 = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Technic Peg Hole Negative for Alternate Beam Type 2 without
-  -- Extensions
+descr(
+  "Technic Peg Hole Negative for Alternate Beam Type 2 without Extensions"
+)
 -- Name: npeghol10.dat
 -- Author: Philippe Hurbain [Philo]
 LDRAW_ORG("Primitive") -- UPDATE 2023-01
@@ -5784,8 +5791,9 @@ end
 
 dat_npeghol9 = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Technic Peg Hole Negative for Alternate Beam Type 2 with
-  -- Extensions
+descr(
+  "Technic Peg Hole Negative for Alternate Beam Type 2 with Extensions"
+)
 -- Name: npeghol9.dat
 -- Author: Philippe Hurbain [Philo]
 LDRAW_ORG("Primitive") -- UPDATE 2023-01
@@ -6010,7 +6018,7 @@ end
 
 dat_3_8cyli = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Cylinder 0.375
+descr("Cylinder 0.375")
 -- Name: 3-8cyli.dat
 -- Author: James Jessiman
 LDRAW_ORG("Primitive") -- UPDATE 2005-01
@@ -6253,7 +6261,7 @@ end
 
 dat_3_8edge = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Circle 0.375
+descr("Circle 0.375")
 -- Name: 3-8edge.dat
 -- Author: James Jessiman
 LDRAW_ORG("Primitive") -- UPDATE 2017-01
@@ -6278,7 +6286,7 @@ end
 
 dat_1_8ring3 = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Ring  3 x 0.125
+descr("Ring  3 x 0.125")
 -- Name: 1-8ring3.dat
 -- Author: Paul Easter [pneaster]
 LDRAW_ORG("Primitive") -- UPDATE 2012-01
@@ -6334,7 +6342,7 @@ end
 
 dat_1_4ring3 = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Ring  3 x 0.25
+descr("Ring  3 x 0.25")
 -- Name: 1-4ring3.dat
 -- Author: Willy Tschager [Holly-Wood]
 LDRAW_ORG("Primitive") -- UPDATE 2024-01
@@ -6437,7 +6445,7 @@ end
 
 dat_rect3 = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Rectangle with 3 Edges
+descr("Rectangle with 3 Edges")
 -- Name: rect3.dat
 -- Author: Mark Kennedy [mkennedy]
 LDRAW_ORG("Primitive") -- UPDATE 2010-01
@@ -6479,7 +6487,7 @@ end
 
 dat_1_4chrd = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Chord 0.25
+descr("Chord 0.25")
 -- Name: 1-4chrd.dat
 -- Author: Max Martin Richter [MMR1988]
 LDRAW_ORG("Primitive") -- UPDATE 2023-05
@@ -6535,7 +6543,7 @@ end
 
 dat_confric5 = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Technic Friction Pin 1.0 Slotted with Split Base Collar
+descr("Technic Friction Pin 1.0 Slotted with Split Base Collar")
 -- Name: confric5.dat
 -- Author: Donald Sutter [technog]
 LDRAW_ORG("Primitive") -- UPDATE 2009-01
@@ -11105,7 +11113,7 @@ end
 
 dat_beamhole = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Technic Beam Hole 1.0 with Adjacent Hole Negative
+descr("Technic Beam Hole 1.0 with Adjacent Hole Negative")
 -- Name: beamhole.dat
 -- Author: Willy Tschager [Holly-Wood]
 LDRAW_ORG("Primitive") -- UPDATE 2024-01
@@ -11150,7 +11158,7 @@ end
 
 dat_3_16cylo = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Cylinder Open 0.1875
+descr("Cylinder Open 0.1875")
 -- Name: 3-16cylo.dat
 -- Author: J.C. Tchang [tchang]
 LDRAW_ORG("Primitive") -- UPDATE 2013-01
@@ -11168,7 +11176,7 @@ end
 
 dat_rect = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Rectangle
+descr("Rectangle")
 -- Name: rect.dat
 -- Author: James Jessiman
 LDRAW_ORG("Primitive") -- UPDATE 2010-01
@@ -11212,7 +11220,7 @@ end
 
 dat_2_4cylo = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Cylinder Open 0.5
+descr("Cylinder Open 0.5")
 -- Name: 2-4cylo.dat
 -- Author: Max Martin Richter [MMR1988]
 LDRAW_ORG("Primitive") -- UPDATE 2010-03
@@ -11230,7 +11238,7 @@ end
 
 dat_1_4cylo = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Cylinder Open 0.25
+descr("Cylinder Open 0.25")
 -- Name: 1-4cylo.dat
 -- Author: Max Martin Richter [MMR1988]
 LDRAW_ORG("Primitive") -- UPDATE 2010-03
@@ -11248,7 +11256,9 @@ end
 
 dat_npeghole = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Technic Peg Hole Negative without Top Surface Extensions
+descr(
+  "Technic Peg Hole Negative without Top Surface Extensions"
+)
 -- Name: npeghole.dat
 -- Author: Max Murtazin [SwampKryakwa]
 LDRAW_ORG("Primitive") -- UPDATE 2024-02
@@ -11272,7 +11282,7 @@ end
 
 dat_1_4ring12 = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Ring 12 x 0.25
+descr("Ring 12 x 0.25")
 -- Name: 1-4ring12.dat
 -- Author: Franklin W. Cain [fwcain]
 LDRAW_ORG("Primitive") -- UPDATE 2024-02
@@ -11369,7 +11379,7 @@ end
 
 dat_8_1_4edge = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Circle 0.25
+descr("Circle 0.25")
 -- Name: 8\1-4edge.dat
 -- Author: Philippe Hurbain [Philo]
 LDRAW_ORG("8_Primitive") -- UPDATE 2016-01
@@ -11387,7 +11397,7 @@ end
 
 dat_8_1_4ndis = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Lo-Res Disc Negative 0.25
+descr("Lo-Res Disc Negative 0.25")
 -- Name: 8\1-4ndis.dat
 -- Author: Magnus Forsberg [MagFors]
 LDRAW_ORG("8_Primitive") -- UPDATE 2018-02
@@ -11405,7 +11415,7 @@ end
 
 dat_8_1_4cyli = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Cylinder 0.25
+descr("Cylinder 0.25")
 -- Name: 8\1-4cyli.dat
 -- Author: Philippe Hurbain [Philo]
 LDRAW_ORG("8_Primitive") -- UPDATE 2016-01
@@ -11476,7 +11486,7 @@ end
 
 dat_8_1_4cyls = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Cylinder Sloped 0.25
+descr("Cylinder Sloped 0.25")
 -- Name: 8\1-4cyls.dat
 -- Author: Philippe Hurbain [Philo]
 LDRAW_ORG("8_Primitive") -- UPDATE 2016-01
@@ -11556,7 +11566,7 @@ end
 
 dat_1_8chrd = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Chord 0.125
+descr("Chord 0.125")
 -- Name: 1-8chrd.dat
 -- Author: Orion Pobursky [OrionP]
 LDRAW_ORG("Primitive") -- UPDATE 2023-05
@@ -11592,8 +11602,9 @@ end
 
 dat_connectcollar2 = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Technic Pin Collar Half with Small Rectangular Hole and Short
-  -- Slit
+descr(
+  "Technic Pin Collar Half with Small Rectangular Hole and Short Slit"
+)
 -- Name: connectcollar2.dat
 -- Author: Philippe Hurbain [Philo]
 LDRAW_ORG("Primitive") -- UPDATE 2024-02
@@ -12328,7 +12339,7 @@ end
 
 dat_confricrib1 = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Technic Friction Pin Rib
+descr("Technic Friction Pin Rib")
 -- Name: confricrib1.dat
 -- Author: Philippe Hurbain [Philo]
 LDRAW_ORG("Primitive") -- UPDATE 2022-05
@@ -12625,7 +12636,7 @@ end
 
 dat_confricrib2 = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Technic Friction Pin 3 Ribs 120 Degrees
+descr("Technic Friction Pin 3 Ribs 120 Degrees")
 -- Name: confricrib2.dat
 -- Author: Philippe Hurbain [Philo]
 LDRAW_ORG("Primitive") -- UPDATE 2022-05
@@ -13422,8 +13433,9 @@ end
 
 dat_confric11 = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Technic Friction Pin 1.0 with Base Collar and Small
-  -- Rectangular Centre Hole
+descr(
+  "Technic Friction Pin 1.0 with Base Collar and Small Rectangular Centre Hole"
+)
 -- Name: confric11.dat
 -- Author: Philippe Hurbain [Philo]
 LDRAW_ORG("Primitive") -- UPDATE 2022-05
@@ -13526,7 +13538,7 @@ end
 
 dat_1_4cyls = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Cylinder Sloped 0.25
+descr("Cylinder Sloped 0.25")
 -- Name: 1-4cyls.dat
 -- Author: James Jessiman
 LDRAW_ORG("Primitive") -- UPDATE 2012-01
@@ -13667,7 +13679,7 @@ end
 
 dat_3_8ring2 = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Ring  2 x 0.375
+descr("Ring  2 x 0.375")
 -- Name: 3-8ring2.dat
 -- Author: Willy Tschager [Holly-Wood]
 LDRAW_ORG("Primitive") -- UPDATE 2024-01
@@ -13797,7 +13809,7 @@ end
 
 dat_3_8ring12 = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Ring 12 x 0.375
+descr("Ring 12 x 0.375")
 -- Name: 3-8ring12.dat
 -- Author: Niels Karsdorp [nielsk]
 LDRAW_ORG("Primitive") -- UPDATE 2024-02
@@ -13927,7 +13939,7 @@ end
 
 dat_connect = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Technic Pin 1.0 with Base Collar
+descr("Technic Pin 1.0 with Base Collar")
 -- Name: connect.dat
 -- Author: James Jessiman
 LDRAW_ORG("Primitive") -- UPDATE 2024-02
@@ -15388,7 +15400,7 @@ end
 
 dat_connect3 = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Technic Pin 0.5 with Base Collar
+descr("Technic Pin 0.5 with Base Collar")
 -- Name: connect3.dat
 -- Author: James Jessiman
 LDRAW_ORG("Primitive") -- UPDATE 2024-02
@@ -16708,7 +16720,7 @@ end
 
 dat_beamhol2 = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Technic Beam Hole 0.5 with Adjacent Hole Negative
+descr("Technic Beam Hole 0.5 with Adjacent Hole Negative")
 -- Name: beamhol2.dat
 -- Author: Willy Tschager [Holly-Wood]
 LDRAW_ORG("Primitive") -- UPDATE 2024-06
@@ -16750,7 +16762,7 @@ end
 
 dat_4_4disc = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Disc 1.0
+descr("Disc 1.0")
 -- Name: 4-4disc.dat
 -- Author: James Jessiman
 LDRAW_ORG("Primitive") -- UPDATE 2002-02
@@ -16913,7 +16925,7 @@ end
 
 dat_4_4cylc = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Cylinder Closed 1.0
+descr("Cylinder Closed 1.0")
 -- Name: 4-4cylc.dat
 -- Author: Alex Taylor [anathema]
 LDRAW_ORG("Primitive") -- UPDATE 2009-02
@@ -16934,7 +16946,7 @@ end
 
 dat_axleho10 = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Technic Axle Base Surface
+descr("Technic Axle Base Surface")
 -- Name: axleho10.dat
 -- Author: Steve Bliss [sbliss]
 LDRAW_ORG("Primitive") -- UPDATE 2025-11
@@ -17178,7 +17190,7 @@ end
 
 dat_axle = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Technic Axle
+descr("Technic Axle")
 -- Name: axle.dat
 -- Author: James Jessiman
 LDRAW_ORG("Primitive") -- UPDATE 2024-02
@@ -17831,7 +17843,7 @@ end
 
 dat_connhol3 = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Technic Connector Hole One-Sided
+descr("Technic Connector Hole One-Sided")
 -- Name: connhol3.dat
 -- Author: Magnus Forsberg [MagFors]
 LDRAW_ORG("Primitive") -- UPDATE 2024-01
@@ -17865,7 +17877,7 @@ end
 
 dat_4_4ring2 = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Ring  2 x 1.0
+descr("Ring  2 x 1.0")
 -- Name: 4-4ring2.dat
 -- Author: James Jessiman
 LDRAW_ORG("Primitive") -- UPDATE 2009-01
@@ -18176,7 +18188,7 @@ end
 
 dat_stud2 = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Stud Open
+descr("Stud Open")
 -- Name: stud2.dat
 -- Author: James Jessiman
 LDRAW_ORG("Primitive") -- UPDATE 2009-02
@@ -18218,7 +18230,7 @@ end
 
 dat_box5 = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Box with 5 Faces and All Edges
+descr("Box with 5 Faces and All Edges")
 -- Name: box5.dat
 -- Author: James Jessiman
 LDRAW_ORG("Primitive") -- UPDATE 2012-01
@@ -18307,7 +18319,7 @@ end
 
 dat_box3u7a = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Box with 3 Faces without 7 Adjacent Edges
+descr("Box with 3 Faces without 7 Adjacent Edges")
 -- Name: box3u7a.dat
 -- Author: Chris Dee [cwdee]
 LDRAW_ORG("Primitive") -- UPDATE 2009-02
@@ -18365,7 +18377,7 @@ end
 
 dat_box3u10p = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Box with 3 Faces without 10 Parallel Edges
+descr("Box with 3 Faces without 10 Parallel Edges")
 -- Name: box3u10p.dat
 -- Author: Owen Burgoyne [C3POwen]
 LDRAW_ORG("Primitive") -- UPDATE 2014-01
@@ -18419,7 +18431,7 @@ end
 
 dat_box4_7a = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Box with  4 Faces without  7 Adjacent Edges
+descr("Box with  4 Faces without  7 Adjacent Edges")
 -- Name: box4-7a.dat
 -- Author: Willy Tschager [Holly-Wood]
 LDRAW_ORG("Primitive") -- UPDATE 2024-01
@@ -18490,7 +18502,9 @@ end
 
 dat_box3u6a = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Box with 3 Faces without 4 Adjacent and 2 Parallel Edges
+descr(
+  "Box with 3 Faces without 4 Adjacent and 2 Parallel Edges"
+)
 -- Name: box3u6a.dat
 -- Author: Massimo Maso [Sirio]
 LDRAW_ORG("Primitive") -- UPDATE 2022-02
@@ -18548,7 +18562,7 @@ end
 
 dat_box3u8p = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Box with 3 Faces and 4 Parallel Edges
+descr("Box with 3 Faces and 4 Parallel Edges")
 -- Name: box3u8p.dat
 -- Author: James Jessiman
 LDRAW_ORG("Primitive") -- UPDATE 2012-01
@@ -18610,7 +18624,7 @@ end
 
 dat_box5_4a = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Box with  5 Faces without  4 Adjacent Edges
+descr("Box with  5 Faces without  4 Adjacent Edges")
 -- Name: box5-4a.dat
 -- Author: Willy Tschager [Holly-Wood]
 LDRAW_ORG("Primitive") -- UPDATE 2024-01
@@ -18695,7 +18709,7 @@ end
 
 dat_stud4 = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Stud Tube Open
+descr("Stud Tube Open")
 -- Name: stud4.dat
 -- Author: James Jessiman
 LDRAW_ORG("Primitive") -- UPDATE 2009-02
@@ -18737,7 +18751,9 @@ end
 
 dat_box4o4a = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Box with 4 Faces (2 Parallel Pairs) without Bottom Edges
+descr(
+  "Box with 4 Faces (2 Parallel Pairs) without Bottom Edges"
+)
 -- Name: box4o4a.dat
 -- Author: Donald Sutter [technog]
 LDRAW_ORG("Primitive") -- UPDATE 2012-01
@@ -18803,7 +18819,7 @@ end
 
 dat_4_4cylo = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Cylinder Open 1.0
+descr("Cylinder Open 1.0")
 -- Name: 4-4cylo.dat
 -- Author: Mark Kennedy [mkennedy]
 LDRAW_ORG("Primitive") -- UPDATE 2010-01
@@ -18821,7 +18837,7 @@ end
 
 dat_4_4ring1 = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Ring  1 x 1.0
+descr("Ring  1 x 1.0")
 -- Name: 4-4ring1.dat
 -- Author: James Jessiman
 LDRAW_ORG("Primitive") -- UPDATE 2009-01
@@ -19132,7 +19148,7 @@ end
 
 dat_4_4ring4 = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Ring  4 x 1.0
+descr("Ring  4 x 1.0")
 -- Name: 4-4ring4.dat
 -- Author: James Jessiman
 LDRAW_ORG("Primitive") -- UPDATE 2009-01
@@ -19443,7 +19459,7 @@ end
 
 dat_axl5hol9 = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Technic Axle Hole Rounded Tooth Outer Edges
+descr("Technic Axle Hole Rounded Tooth Outer Edges")
 -- Name: axl5hol9.dat
 -- Author: Magnus Forsberg [MagFors]
 LDRAW_ORG("Primitive") -- UPDATE 2022-01
@@ -19474,7 +19490,7 @@ end
 
 dat_axl5ho10 = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Technic Axle Hole Rounded Tooth Surface
+descr("Technic Axle Hole Rounded Tooth Surface")
 -- Name: axl5ho10.dat
 -- Author: Magnus Forsberg [MagFors]
 LDRAW_ORG("Primitive") -- UPDATE 2022-01
@@ -19730,7 +19746,7 @@ end
 
 dat_empty = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Empty
+descr("Empty")
 -- Name: empty.dat
 -- Author: Steffen [Steffen]
 LDRAW_ORG("Primitive") -- UPDATE 2025-08
@@ -19758,7 +19774,7 @@ end
 
 dat_1_16chrd = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Chord 0.0625
+descr("Chord 0.0625")
 -- Name: 1-16chrd.dat
 -- Author: Philippe Hurbain [Philo]
 LDRAW_ORG("Primitive") -- UPDATE 2015-01
@@ -19785,7 +19801,7 @@ end
 
 dat_axlehol4 = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Technic Axle Hole Open One Side
+descr("Technic Axle Hole Open One Side")
 -- Name: axlehol4.dat
 -- Author: James Jessiman
 LDRAW_ORG("Primitive") -- UPDATE 2022-02
@@ -20348,8 +20364,9 @@ end
 
 dat_npeghol3a = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Technic Peg Hole / Axle Hole Negative without Top Surface
-  -- Extensions without One Edge
+descr(
+  "Technic Peg Hole / Axle Hole Negative without Top Surface Extensions without One Edge"
+)
 -- Name: npeghol3a.dat
 -- Author: Max Murtazin [SwampKryakwa]
 LDRAW_ORG("Primitive") -- UPDATE 2023-01
@@ -21509,8 +21526,9 @@ end
 
 dat_npeghol4a = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Technic Peg Hole / Axle Hole Negative with Top Surface
-  -- Extension without One Edge
+descr(
+  "Technic Peg Hole / Axle Hole Negative with Top Surface Extension without One Edge"
+)
 -- Name: npeghol4a.dat
 -- Author: Max Murtazin [SwampKryakwa]
 LDRAW_ORG("Primitive") -- UPDATE 2023-01
@@ -21726,8 +21744,9 @@ end
 
 dat_npeghol4 = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Technic Peg Hole / Axle Hole Negative with Top Surface
-  -- Extension
+descr(
+  "Technic Peg Hole / Axle Hole Negative with Top Surface Extension"
+)
 -- Name: npeghol4.dat
 -- Author: Max Murtazin [SwampKryakwa]
 LDRAW_ORG("Primitive") -- UPDATE 2024-02
@@ -21795,7 +21814,7 @@ end
 
 dat_2_4ring2 = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Ring  2 x 0.5
+descr("Ring  2 x 0.5")
 -- Name: 2-4ring2.dat
 -- Author: Chris Dee [cwdee]
 LDRAW_ORG("Primitive") -- UPDATE 2012-01
@@ -21959,7 +21978,7 @@ end
 
 dat_1_4disc = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Disc 0.25
+descr("Disc 0.25")
 -- Name: 1-4disc.dat
 -- Author: James Jessiman
 LDRAW_ORG("Primitive") -- UPDATE 2002-02
@@ -22011,7 +22030,7 @@ end
 
 dat_box = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Box 6 (six faces)
+descr("Box 6 (six faces)")
 -- Name: box.dat
 -- Author: James Jessiman
 LDRAW_ORG("Primitive") -- UPDATE 2002-05
@@ -22151,7 +22170,7 @@ end
 
 dat_box3u4a = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Box with 3 Faces without 4 Adjacent Edges
+descr("Box with 3 Faces without 4 Adjacent Edges")
 -- Name: box3u4a.dat
 -- Author: Niels Karsdorp [nielsk]
 LDRAW_ORG("Primitive") -- UPDATE 2009-01
@@ -22212,7 +22231,7 @@ end
 
 dat_1_4cylc = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Cylinder Closed 0.25
+descr("Cylinder Closed 0.25")
 -- Name: 1-4cylc.dat
 -- Author: Mark Kennedy [mkennedy]
 LDRAW_ORG("Primitive") -- UPDATE 2010-01
@@ -22232,7 +22251,7 @@ end
 
 dat_4_4con1 = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Cone  1 x 1.0
+descr("Cone  1 x 1.0")
 -- Name: 4-4con1.dat
 -- Author: Steve Bliss [sbliss]
 LDRAW_ORG("Primitive") -- UPDATE 2012-01
@@ -22802,7 +22821,7 @@ end
 
 dat_4_4ring6 = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Ring  6 x 1.0
+descr("Ring  6 x 1.0")
 -- Name: 4-4ring6.dat
 -- Author: Mark Kennedy [mkennedy]
 LDRAW_ORG("Primitive") -- UPDATE 2012-01
@@ -23112,7 +23131,7 @@ end
 
 dat_axlehol2 = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Technic Axle Hole Side Edges
+descr("Technic Axle Hole Side Edges")
 -- Name: axlehol2.dat
 -- Author: James Jessiman
 LDRAW_ORG("Primitive") -- UPDATE 2022-02
@@ -23141,7 +23160,7 @@ end
 
 dat_axlecaph2 = function(...)
 local MAIN_COLOR, M, T, W = ...
--- Technic Axle Endcap with Hole 5D
+descr("Technic Axle Endcap with Hole 5D")
 -- Name: axlecaph2.dat
 -- Author: Jens Bauer [rockford]
 LDRAW_ORG("Primitive") -- UPDATE 2025-12
