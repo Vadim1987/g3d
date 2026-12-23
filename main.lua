@@ -55,21 +55,30 @@ local CELL = 150
 -- they are.
 local WHITE = Color.white + Color.bright
 
+-- What a cell says about the placement in it: the name of a
+-- group, or the description of the file it places
+function descriptionOf(placement)
+  if placement.kind == "group" then
+    return placement.name
+  end
+  return ldraw_files.describe(placement.file)
+end
+
 -- A new item of a page, for placements like this one: a
 -- picture of the placement's parts, its description, and the
 -- placements, which addToItem fills
 function newItem(placement)
   return {
     picture = ldraw_model.picture(placement.parts, CELL, VIEW),
-    descr = ldraw_files.describe(placement.file),
+    descr = descriptionOf(placement),
     placements = { }
   }
 end
 
--- Adds the placement to the item of its file and colour. The
--- first placement makes the item.
+-- Adds the placement to the item of its key. The first
+-- placement makes the item.
 function addToItem(items, by_key, placement)
-  local key = placement.file .. " " .. placement.colour.code
+  local key = placement.key
   local item = by_key[key]
   if not item then
     item = newItem(placement)
@@ -90,7 +99,8 @@ function placedIn(model, step)
   return placed
 end
 
--- The items of the placements, one for each file and colour
+-- The items of the placements, one for each file and colour,
+-- and one for each group
 function itemsOf(placed)
   local items, by_key = { }, { }
   for _, placement in ipairs(placed) do
@@ -172,7 +182,7 @@ end
 -- Adds the pages of the submodels the page's step places
 function addSubPages(page, level)
   for _, placement in ipairs(page.placed) do
-    if placement.file:find("^ldr_") then
+    if placement.kind == "submodel" then
       addPages(placement.file, placement.colour, level, page)
     end
   end

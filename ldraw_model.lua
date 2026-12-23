@@ -262,7 +262,7 @@ local function addPlacement(model, placement)
     top.parts = { }
     table.insert(model.placed, top)
   end
-  if placement.file:find("^dat_") then
+  if placement.kind == "part" then
     local part = partOf(placement, top)
     table.insert(model.parts, part)
     table.insert(top.parts, part)

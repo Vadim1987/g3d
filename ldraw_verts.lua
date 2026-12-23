@@ -21,6 +21,8 @@ local METAS = {
   "SAVE",
   "WRITE",
   "PRINT",
+  "GROUP_BEGIN",
+  "GROUP_END",
   "TEXMAP_PLANAR",
   "TEXMAP_END"
 }
