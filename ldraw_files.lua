@@ -54,4 +54,30 @@ function ldraw_files.run(pass, name, colour)
   compy.ldraw[name](colour, Mat.unit(3), Vec.d3(0, 0, 0))
 end
 
+-- The description being looked for
+local description
+
+local function descr(text)
+  description = text
+end
+
+-- The pass that finds a file's description. It does nothing at
+-- any command but descr, so it does not go into subfiles.
+local DESCR_PASS = {
+  __index = function(_, command)
+    if command == "descr" then
+      return descr
+    end
+    return ignore
+  end
+}
+
+-- The description of a loaded file, or its name, without the
+-- "dat_" or "ldr_" it begins with, if it has none
+function ldraw_files.describe(name)
+  description = name:match("_(.+)")
+  ldraw_files.run(DESCR_PASS, name)
+  return description
+end
+
 return ldraw_files

@@ -3,8 +3,9 @@
 -- submodel gets pages of its own, shown before each step that
 -- places it. The controls at the bottom and the arrow keys
 -- change the page. A click on a cell highlights its parts, and
--- a click on a part highlights that part. The mouse turns the
--- model and the camera. Esc leaves.
+-- a click on a part highlights that part. Pointing at a cell
+-- shows its description. The mouse turns the model and the
+-- camera. Esc leaves.
 
 -- The transpiler's runtime, loaded as its edgetest does, with
 -- the matrix comparison tolerance of the LDraw spec
@@ -55,11 +56,12 @@ local CELL = 150
 local WHITE = Color.white + Color.bright
 
 -- A new item of a page, for placements like this one: a
--- picture of the placement's parts, and the placements, which
--- addToItem fills
+-- picture of the placement's parts, its description, and the
+-- placements, which addToItem fills
 function newItem(placement)
   return {
     picture = ldraw_model.picture(placement.parts, CELL, VIEW),
+    descr = ldraw_files.describe(placement.file),
     placements = { }
   }
 end
@@ -309,11 +311,11 @@ function controlAt(page, x, y)
 end
 
 -- The item of the page shown whose cell is under the point x,
--- y, if there is one
+-- y, and the cell, if there is one
 function itemAt(x, y)
   for i, item in ipairs(pages[current].items) do
     if isOn(CELLS[i], x, y) then
-      return item
+      return item, CELLS[i]
     end
   end
 end
@@ -566,6 +568,34 @@ function drawPanel(page)
   end
 end
 
+-- Draws a white box with a black frame
+function drawBox(x, y, w, h)
+  gfx.setColor(Color[WHITE])
+  gfx.rectangle("fill", x, y, w, h)
+  gfx.setColor(Color[Color.black])
+  gfx.rectangle("line", x, y, w, h)
+end
+
+-- Draws the item's description in a box on the left of its cell
+function drawDescription(item, cell)
+  local limit = cell.x - 4 * MARGIN
+  local text_w, rows = gfx.getFont():getWrap(item.descr, limit)
+  local w = text_w + 2 * MARGIN
+  local h = #rows * LINE + 2 * MARGIN
+  local x, y = (cell.x - MARGIN) - w, cell.y
+  drawBox(x, y, w, h)
+  gfx.printf(item.descr, x + MARGIN, y + MARGIN, text_w)
+end
+
+-- Draws the description of the item whose cell the pointer is
+-- on, if it is on one
+function drawPointedAt()
+  local item, cell = itemAt(love.mouse.getPosition())
+  if item then
+    drawDescription(item, cell)
+  end
+end
+
 function love.draw()
   local page = pages[current]
   drawScene(page)
@@ -576,4 +606,5 @@ function love.draw()
     drawLinesOver()
   end
   drawPanel(page)
+  drawPointedAt()
 end
