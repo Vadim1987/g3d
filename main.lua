@@ -343,31 +343,56 @@ function toggle(item)
   end
 end
 
--- The point of a part that the mouse drags, whether the mouse
--- turns the model, and whether it has moved since the turn
--- began
+-- What the left button drags, whether the mouse turns the
+-- model, and whether it has moved since the turn began
 local grip
 local turning = false
 local moved = false
 
--- A press on the model at x, y. On a part it makes the part's
--- origin the centre the model turns around, and grips the
--- point it hit. Anywhere else it stops all highlighting.
-function pressModel(x, y)
-  local part, point = ldraw_model.pick(
+-- Grips the view at x, y: keeps the point, the direction of
+-- the ray through it, for dragging to keep under the pointer,
+-- and whether the view has been dragged since
+function gripView(x, y)
+  grip = {
+    x = x,
+    y = y,
+    direction = ldraw_model.ray(x, y).direction,
+    dragged = false
+  }
+end
+
+-- How far the pointer may slip, in pixels, before a press on
+-- the view is a drag and not a click
+local CLICK_SLIP = 4
+
+-- Drags the view to x, y: turns the camera so what is gripped
+-- comes under the pointer. Once the pointer has gone further
+-- than a slip, the press is no longer a click.
+function dragView(x, y)
+  local dx, dy = math.abs(x - grip.x), math.abs(y - grip.y)
+  if CLICK_SLIP < math.max(dx, dy) then
+    grip.dragged = true
+  end
+  ldraw_model.turnToward(grip.direction, x, y)
+end
+
+-- A click on the view at x, y. On a part it makes the part's
+-- origin the centre the model turns around. Beside the model
+-- it stops all highlighting.
+function clickView(x, y)
+  local part = ldraw_model.pick(
     pages[current].parts,
     ldraw_model.ray(x, y)
   )
   if part then
     pages[current].model.centre = ldraw_model.originOf(part)
-    grip = point
   else
     highlighted = { }
   end
 end
 
 -- A press at x, y presses the control there or toggles the
--- item there, or else is a press on the model
+-- item there, or else grips the view
 function press(x, y)
   local control = controlAt(pages[current], x, y)
   if control then
@@ -378,7 +403,7 @@ function press(x, y)
   if item then
     toggle(item)
   else
-    pressModel(x, y)
+    gripView(x, y)
   end
 end
 
@@ -398,7 +423,7 @@ end
 -- the model and hides the pointer. The left one alone presses.
 function love.mousepressed(x, y, button)
   if turnsModel(button) then
-    turning, moved = true, false
+    grip, turning, moved = nil, true, false
     love.mouse.setRelativeMode(true)
   elseif button == LEFT_BUTTON then
     press(x, y)
@@ -421,18 +446,29 @@ function turnModel(dx, dy)
   moved = true
 end
 
--- Moving the mouse turns the model, or turns the camera so the
--- gripped point stays under the pointer
+-- Moving the mouse turns the model, or turns the camera so what
+-- it grips stays under the pointer
 function love.mousemoved(x, y, dx, dy)
   if turning then
     turnModel(dx, dy)
   elseif grip then
-    ldraw_model.turnToward(grip, x, y)
+    dragView(x, y)
+  end
+end
+
+-- Lets go of the view at x, y. If it was not dragged, that is
+-- a click.
+function releaseView(x, y)
+  if not grip.dragged then
+    clickView(x, y)
   end
 end
 
 -- Releasing a mouse button ends dragging and turning
-function love.mousereleased()
+function love.mousereleased(x, y)
+  if grip then
+    releaseView(x, y)
+  end
   grip, turning = nil, false
   love.mouse.setRelativeMode(false)
 end

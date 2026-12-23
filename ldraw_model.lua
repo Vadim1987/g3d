@@ -618,9 +618,9 @@ local function passesBall(ray, part)
   return near and -radius < along
 end
 
--- The nearest of the parts that the ray hits, and the point it
--- hits, or nothing if it hits none. Only parts whose balls the
--- ray passes through are tried triangle by triangle.
+-- The nearest of the parts that the ray hits, or nil if it hits
+-- none. Only parts whose balls the ray passes through are tried
+-- triangle by triangle.
 function ldraw_model.pick(parts, ray)
   local nearest, picked = math.huge
   for _, part in ipairs(parts) do
@@ -631,9 +631,7 @@ function ldraw_model.pick(parts, ray)
       end
     end
   end
-  if picked then
-    return picked, plus(ray.start, ray.direction, nearest)
-  end
+  return picked
 end
 
 -- The view's turn, to be kept, turned further by the turn
@@ -664,13 +662,13 @@ local function screenTurn(v, u)
 end
 
 -- Turns the camera where it stands, without rolling it, so that
--- the point is under the screen point x, y: from the ray
--- through the screen point onto the point, both seen in the
--- camera's frame
-function ldraw_model.turnToward(point, x, y)
-  local eye = view.eye
-  local seen = unit(inCamera(minus(point, eye)))
-  place(eye, turnedBy(screenTurn(screenRay(x, y), seen)))
+-- the direction, a unit vector, is under the screen point x, y:
+-- from the ray through the screen point onto the direction,
+-- both seen in the camera's frame
+function ldraw_model.turnToward(direction, x, y)
+  local seen = inCamera(direction)
+  local turn = turnedBy(screenTurn(screenRay(x, y), seen))
+  place(view.eye, turn)
 end
 
 -- Turns the camera around the centre the other way from the

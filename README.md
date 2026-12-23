@@ -4,20 +4,20 @@ groverburger's 3D engine (g3d) simplifies [LÖVE](http://love2d.org)'s 3d capabi
 
 ## Getting Started on Compy
 
-This fork is a Compy project. All files are in one folder,
-the engine files are named `g3d_*`, and the code can be edited
-in the built-in editor. On this branch `main.lua` shows
-building instructions for the LDraw model `ef08217_05`. Each
-page shows the model after one step, and on the right what the
-step adds, with the count of each part. A submodel gets pages
-of its own. The controls at the bottom and the arrow keys
-change the page. A click on a cell draws the lines of its parts
-over the model, and a click beside the model clears them. A
-click on a part makes it the centre the model turns around,
-and dragging it turns the camera so the part stays under the
-pointer. The right button, or the left one with Shift, turns
-the model, and the wheel moves the camera forward and back.
-Esc leaves the program.
+This fork is a Compy project. All files are in one folder, the
+engine files are named `g3d_*`, and the code can be edited in
+the built-in editor. On this branch `main.lua` shows building
+instructions for the LDraw model `ef08217_05`. Each page shows
+the model after one step, and on the right what the step adds,
+with the count of each part. A submodel gets pages of its own.
+The controls at the bottom and the arrow keys change the page. A
+click on a cell draws the lines of its parts over the model, and
+a click beside the model clears them. A click on a part makes it
+the centre the model turns around. Dragging, on the model or
+beside it, turns the camera so what was pressed stays under the
+pointer. The right button, or the left one with Shift, turns the
+model, and the wheel moves the camera forward and back. Esc
+leaves the program.
 
 The model is LDraw files made into Lua by the LDraw to Lua
 transpiler. They run in the transpiler's runtime, `ldraw.lua`
@@ -58,9 +58,8 @@ removed.
 
 `ldraw_model.lua` is what a program uses to show LDraw models
 with g3d, once `ldraw_files.lua` has loaded the transpiled
-files. Parts
-of the same file and colour share one shape, drawn with each
-part's matrix. Its functions:
+files. Parts of the same file and colour share one shape, drawn
+with each part's matrix. Its functions:
 
 - `new(file, colour)`: the model of a loaded file, in its own
   frame. Its `parts` each have a shape, a matrix and `top`, the
@@ -83,16 +82,16 @@ part's matrix. Its functions:
   parts, seen from the direction. The camera is left as it
   was.
 - `ray(x, y)`: the ray from the camera through a screen point.
-  `pick(parts, ray)` gives the nearest part it hits, and the
-  point where. `originOf(part)` is the origin of the part's
+  `pick(parts, ray)` gives the nearest part it hits.
+  `originOf(part)` is the origin of the part's
   frame, and `ORIGIN` is 0, 0, 0.
-- `turnToward(point, x, y)` turns the camera where it stands so
-  the point comes under a screen point, `orbit(centre, right,
-  down)` turns it around a centre as if the model turned right
-  and down, and `advance(distance)` moves it along its look.
-  The camera's orientation is a unit quaternion, made with
-  `quaternions.lua` without trigonometry. Both turns are
-  around axes across the screen, so the camera does not roll.
+- `turnToward(direction, x, y)` turns the camera where it stands
+  so that a direction comes under a screen point, `orbit(centre,
+  right, down)` turns it around a centre as if the model turned
+  right and down, and `advance(distance)` moves it along its
+  look. The camera's orientation is a unit quaternion, made with
+  `quaternions.lua` without trigonometry. Both turns are around
+  axes across the screen, so the camera does not roll.
 
 ## Features
 
