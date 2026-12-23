@@ -325,10 +325,10 @@ local view = {
 -- Puts g3d's camera where the view has it
 local function show()
   local camera, turn = g3d.camera, view.turn
-  local look = quaternions.turned(turn, CAMERA_LOOK)
+  local look = quaternions.turned(CAMERA_LOOK, unpack(turn))
   camera.position = view.eye
   camera.target = plus(view.eye, look, 1)
-  camera.up = quaternions.turned(turn, CAMERA_UP)
+  camera.up = quaternions.turned(CAMERA_UP, unpack(turn))
   camera.updateViewMatrix()
 end
 
@@ -353,12 +353,7 @@ local function headingTo(level)
   if level[2] < 0 then
     z = -z
   end
-  return {
-    w,
-    0,
-    0,
-    z
-  }
+  return w, 0, 0, z
 end
 
 -- The turn of a level camera that looks along the unit vector
@@ -370,7 +365,7 @@ local function levelTurn(look)
     look[2],
     0
   })
-  local tilt = quaternions.between(level, look)
+  local tilt = { quaternions.between(level, look) }
   return quaternions.product(tilt, headingTo(level))
 end
 
@@ -383,7 +378,7 @@ function ldraw_model.viewOf(parts, direction)
   local away = radius / math.sin(g3d.camera.fov / 2)
   return {
     eye = plus(middle, direction, away),
-    turn = levelTurn(scaled(direction, -1))
+    turn = { levelTurn(scaled(direction, -1)) }
   }
 end
 
@@ -511,9 +506,10 @@ end
 -- The ray from the camera through the screen point x, y: where
 -- it starts, and its direction, a unit vector
 function ldraw_model.ray(x, y)
+  local ahead = screenRay(x, y)
   return {
     start = { unpack(view.eye) },
-    direction = quaternions.turned(view.turn, screenRay(x, y))
+    direction = quaternions.turned(ahead, unpack(view.turn))
   }
 end
 
@@ -640,18 +636,19 @@ function ldraw_model.pick(parts, ray)
   end
 end
 
--- The view's turn, turned further by the turn, in the
--- camera's own frame. It is made one long again, as rounding
--- would wear its length away over many turns.
-local function turnedBy(turn)
-  local facing = quaternions.product(view.turn, turn)
-  return quaternions.normalized(facing)
+-- The view's turn, to be kept, turned further by the turn
+-- w, x, y, z in the camera's own frame. It is made one long
+-- again, as rounding would wear its length away over many
+-- turns.
+local function turnedBy(w, x, y, z)
+  w, x, y, z = quaternions.product(view.turn, w, x, y, z)
+  return { quaternions.normalized(w, x, y, z) }
 end
 
 -- The vector v of the world, seen in the camera's frame
 local function inCamera(v)
-  local back = quaternions.conjugate(view.turn)
-  return quaternions.turned(back, v)
+  local w, x, y, z = quaternions.conjugate(unpack(view.turn))
+  return quaternions.turned(v, w, x, y, z)
 end
 
 -- The turn of the unit vector v onto the unit vector u in the
@@ -683,10 +680,11 @@ end
 -- keeps its place from the centre, seen in its own frame.
 function ldraw_model.orbit(centre, right, down)
   local away = inCamera(minus(view.eye, centre))
-  local turn = quaternions.around(0, down / 2, -right / 2)
-  local facing = turnedBy(turn)
-  local eye = plus(centre, quaternions.turned(facing, away), 1)
-  place(eye, facing)
+  local facing = turnedBy(
+    quaternions.around(0, down / 2, -right / 2)
+  )
+  away = quaternions.turned(away, unpack(facing))
+  place(plus(centre, away, 1), facing)
 end
 
 -- Where the part's matrix puts the origin of its frame: the
@@ -702,8 +700,9 @@ end
 
 -- Moves the camera the distance along its look
 function ldraw_model.advance(distance)
-  local look = quaternions.turned(view.turn, CAMERA_LOOK)
-  place(plus(view.eye, look, distance), view.turn)
+  local eye, turn = view.eye, view.turn
+  local look = quaternions.turned(CAMERA_LOOK, unpack(turn))
+  place(plus(eye, look, distance), turn)
 end
 
 return ldraw_model
