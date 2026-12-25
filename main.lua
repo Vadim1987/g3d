@@ -25,19 +25,14 @@ local VIEW_ANGLE = math.pi / 6
 g3d.camera.fov = VIEW_ANGLE
 g3d.camera.updateProjectionMatrix()
 
-local MODEL = "ldr_ef08217_05"
+local MODEL = "ldr_ef08236_security"
 
 -- The library's parts and primitives are in bundles, the model
--- and its submodels in files of their own
+-- in a file of its own
 ldraw_files.load({
   "primitives",
   "parts"
-}, {
-  MODEL,
-  "ldr_RingbitHolder",
-  "ldr_Pushrod",
-  "ldr_Wipers"
-})
+}, { MODEL })
 
 -- The direction from a model's middle to the camera: in front
 -- of the model, on the left and above it

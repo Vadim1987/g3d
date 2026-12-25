@@ -7,20 +7,21 @@ groverburger's 3D engine (g3d) simplifies [LÖVE](http://love2d.org)'s 3d capabi
 This fork is a Compy project. All files are in one folder, the
 engine files are named `g3d_*`, and the code can be edited in
 the built-in editor. On this branch `main.lua` shows building
-instructions for the LDraw model `ef08217_05`. Each page shows
-the model after one step, and on the right what the step adds,
-with the count of each part. A submodel gets pages of its own. A
-group made in LeoCAD, like a minifigure, gets none: it comes
-whole, in one step and one cell. The controls at the bottom and
-the arrow keys change the page. Pointing at a cell shows its
-description. A click on a cell draws the lines of its parts over
-the model, and a click beside the model clears them. A click on
-a part draws only the lines of that part, or of the whole
-submodel or group it comes in, and makes it the centre the model
-turns around. Dragging, on the model or beside it, turns the
-camera so what was pressed stays under the pointer. The right
-button, or the left one with Shift, turns the model, and the
-wheel moves the camera forward and back. Esc leaves the program.
+instructions for the LDraw model `ef08236_security`, a security
+guard. Each page shows the model after one step, and on the
+right what the step adds, with the count of each part. A
+submodel gets pages of its own. A group made in LeoCAD, like a
+minifigure, gets none: it comes whole, in one step and one cell.
+The controls at the bottom and the arrow keys change the page.
+Pointing at a cell shows its description. A click on a cell
+draws the lines of its parts over the model, and a click beside
+the model clears them. A click on a part draws only the lines of
+that part, or of the whole submodel or group it comes in, and
+makes it the centre the model turns around. Dragging, on the
+model or beside it, turns the camera so what was pressed stays
+under the pointer. The right button, or the left one with Shift,
+turns the model, and the wheel moves the camera forward and
+back. Esc leaves the program.
 
 The model is LDraw files made into Lua by the LDraw to Lua
 transpiler. They run in the transpiler's runtime, `ldraw.lua`
@@ -46,16 +47,13 @@ is on: past its edges it repeats the pixels at the edge.
 The transpiled parts and primitives are in two bundles:
 `primitives.lua` for the files of `p/` and `parts.lua` for those
 of `parts/`. In a bundle each file is a function named after the
-file. The model and its submodels are the files the transpiler
-makes of them, one for each: `ldr_ef08217_05.lua`,
-`ldr_RingbitHolder.lua`, `ldr_Pushrod.lua` and `ldr_Wipers.lua`.
-All of them are made by the transpiler at its commit "Turn
-planar textures into calls", from `models/ef08217_05.ldr` of
+file. The model is the file the transpiler makes of it,
+`ldr_ef08236_security.lua`. All of them are made by the
+transpiler at its commit "Turn planar textures into calls" from
+`models/ef08236_security.ldr` of
 [elecfreaks_ldraw](https://github.com/nagydani/elecfreaks_ldraw)
-at commit fc1ae64, with the parts it uses from there and from
-the LDraw parts library of ldraw.org, update 2026-09. The images
-`microbitv2_front.png` and `microbitv2_back.png` are from
-`parts/textures/` of elecfreaks_ldraw.
+at commit 5e648d4, with the parts it uses from the LDraw parts
+library of ldraw.org, update 2026-09.
 
 Compy's screen has no depth buffer, so the scene is drawn into
 a canvas with one. Compy also sets its own drawing colour, so
