@@ -1,5 +1,6 @@
 -- Builds g3d vertex tables from transpiled LDraw files, as
--- g3d_objloader does from .obj files, and gathers their lines.
+-- g3d_objloader does from .obj files, one for each texture, and
+-- gathers their lines.
 -- Like the draw and pick passes of the transpiler's edgetest,
 -- these are passes: their callbacks go into compy.ldraw. The
 -- faces pass turns triangles and quads into vertices. The
@@ -22,9 +23,7 @@ local METAS = {
   "WRITE",
   "PRINT",
   "GROUP_BEGIN",
-  "GROUP_END",
-  "TEXMAP_PLANAR",
-  "TEXMAP_END"
+  "GROUP_END"
 }
 
 -- Commands that tell about a file, which the pass skips
@@ -39,7 +38,9 @@ local NOTES = {
 -- The commands of each pass
 local FACES = {
   "tri",
-  "quad"
+  "quad",
+  "TEXMAP_PLANAR",
+  "TEXMAP_END"
 }
 
 local LINES = {
@@ -52,16 +53,57 @@ local LINES = {
 local VERTS_CALLBACKS = { }
 local LINES_CALLBACKS = { }
 
--- The vertex table and the lines being filled
-local verts
+-- The lines being filled, the textures that are on faces, the
+-- texture that is on now, and the texture of plain faces, which
+-- has no image
 local lines
+local textures
+local texture
+local plain
 
--- What a triangle's vertices share after their position:
--- texture coordinates, normal and colour
+-- An axis of a texture, from a, where it is 0, to b, where it
+-- is 1: the vector from a to b over the square of its length,
+-- and what along adds to be 0 at a
+local function axisOf(a, b)
+  local x, y, z = b[1] - a[1], b[2] - a[2], b[3] - a[3]
+  local square = vectors.dotProduct(x, y, z, x, y, z)
+  local start = vectors.dotProduct(a[1], a[2], a[3], x, y, z)
+  return {
+    x / square,
+    y / square,
+    z / square,
+    -start / square
+  }
+end
+
+-- How far along the axis the point p is
+local function along(axis, p)
+  local x, y, z, start = unpack(axis)
+  return x * p[1] + y * p[2] + z * p[3] + start
+end
+
+-- A texture: its image, the axes across and down the image, and
+-- the vertices of the faces it is on, to be filled
+local function newTexture(image, across, down)
+  return {
+    image = image,
+    across = across,
+    down = down,
+    verts = { }
+  }
+end
+
+-- The axis on which every point is at 0
+local NO_AXIS = {
+  0,
+  0,
+  0,
+  0
+}
+
+-- What a triangle's vertices share: normal and colour
 local function faceOf(nx, ny, nz, colour)
   return {
-    0,
-    0,
     nx,
     ny,
     nz,
@@ -72,17 +114,30 @@ local function faceOf(nx, ny, nz, colour)
   }
 end
 
--- A vertex: a position and the face's values
+-- A vertex: a position, where it is on the texture's image,
+-- and the face's values
 local function vertex(p, face)
   return {
     p[1],
     p[2],
     p[3],
+    along(texture.across, p),
+    along(texture.down, p),
     unpack(face)
   }
 end
 
--- Adds a triangle of the points a, b, c to the vertex table
+-- The vertices of the texture that is on. It is listed when it
+-- gets its first ones.
+local function vertsNow()
+  if #(texture.verts) == 0 then
+    table.insert(textures, texture)
+  end
+  return texture.verts
+end
+
+-- Adds a triangle of the points a, b, c to the texture that is
+-- on
 local function addTriangle(colour, a, b, c)
   local ux, uy, uz = b[1] - a[1], b[2] - a[2], b[3] - a[3]
   local vx, vy, vz = c[1] - b[1], c[2] - b[2], c[3] - b[3]
@@ -90,6 +145,7 @@ local function addTriangle(colour, a, b, c)
     vectors.crossProduct(ux, uy, uz, vx, vy, vz)
   )
   local face = faceOf(nx, ny, nz, colour)
+  local verts = vertsNow()
   table.insert(verts, vertex(a, face))
   table.insert(verts, vertex(b, face))
   table.insert(verts, vertex(c, face))
@@ -115,6 +171,19 @@ function VERTS_CALLBACKS.quad(M, T, W, q, ...)
   local p = corners(M, T, { ... })
   addTriangle(q, p[1], p[2], p[3])
   addTriangle(q, p[1], p[3], p[4])
+end
+
+-- Puts a planar texture on the faces up to TEXMAP_END, those of
+-- subfiles too. Its three points are where the top left, top
+-- right and bottom left corners of the image are.
+function VERTS_CALLBACKS.TEXMAP_PLANAR(M, T, image, ...)
+  local p = corners(M, T, { ... })
+  local across, down = axisOf(p[1], p[2]), axisOf(p[1], p[3])
+  texture = newTexture(image, across, down)
+end
+
+function VERTS_CALLBACKS.TEXMAP_END()
+  texture = plain
 end
 
 -- Adds a plain line, with its first end as both control points
@@ -161,9 +230,9 @@ end
 
 -- What a pass's callbacks share: the placements, and skipping
 -- the other pass's commands, the meta commands and the BFC
--- commands. ldraw.frag shades faces the same from both sides,
--- so the winding that the BFC commands keep track of is not
--- needed. It gives compy.ldraw's metatable for the pass.
+-- commands. ldraw_light.frag shades faces the same from both
+-- sides, so the winding that the BFC commands keep track of is
+-- not needed. It gives compy.ldraw's metatable for the pass.
 local function passOf(callbacks, skipped)
   ldraw_files.addPlacements(callbacks, enter)
   skipAll(callbacks, skipped)
@@ -180,11 +249,13 @@ local LINES_PASS = passOf(LINES_CALLBACKS, FACES)
 
 local ldraw_verts = { }
 
--- The triangles' vertices of a loaded file, three by three
+-- The textures on the faces of a loaded file, each with the
+-- vertices of the triangles it is on, three by three
 function ldraw_verts.build(name, colour)
-  verts = { }
+  plain = newTexture(nil, NO_AXIS, NO_AXIS)
+  texture, textures = plain, { }
   ldraw_files.run(VERTS_PASS, name, colour)
-  return verts
+  return textures
 end
 
 -- The lines of a loaded file

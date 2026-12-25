@@ -37,10 +37,11 @@ table.insert(model.vertexFormat, {
 
 model.shader = require("g3d_shader")
 
---- Loads an image from the project folder
+--- Loads an image from the project folder, with smaller copies
+--- of it, so that it does not flicker when seen from far away
 local function loadImage(name)
   local data = love.filesystem.newFileData(readfile(name), name)
-  return gfx.newImage(data)
+  return gfx.newImage(data, { mipmaps = true })
 end
 
 --- Builds the mesh from the vertices and sets its texture

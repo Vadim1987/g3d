@@ -28,17 +28,20 @@ with `linalg.lua`, like its edgetest project. `ldraw_files.lua`
 loads them and runs them in passes. `ldraw_parts.lua` is the
 pass that lists the placements of a model and its submodels,
 with the step of each. `ldraw_verts.lua` has two passes over a
-part: one gives its triangles and quads as a vertex table, like
-`g3d_objloader.lua` does for .obj files, and the other its
-lines and conditional lines. `ldraw_model.lua`
-builds on them, as described below, and `quaternions.lua` has
-the turns of its camera. `ldraw.frag` shades the
-faces by their angle to a light that comes from the camera, and
+part: one gives its triangles and quads as vertex tables, like
+`g3d_objloader.lua` does for .obj files, one table for each
+texture on the part, and the other its lines and conditional
+lines. `ldraw_model.lua` builds on them, as described below, and
+`quaternions.lua` has the turns of its camera. `ldraw.frag`
+shades the faces by their angle to a light that comes from the
+camera, and `ldraw_texture.frag` first lays a texture over their
+colours; the light of both is in `ldraw_light.frag`.
 `ldraw_lines.vert` draws the lines of parts over everything, as
 strips of a fixed width on the screen, which `ldraw_lines.frag`
-fades out at their edges. `ldraw.lua`,
-`linalg.lua` and `ldraw_colors.lua` come from the transpiler
-unchanged.
+fades out at their edges. `ldraw.lua`, `linalg.lua` and
+`ldraw_colors.lua` come from the transpiler unchanged. Only
+planar textures are shown. A texture should cover the faces it
+is on: past its edges it repeats the pixels at the edge.
 
 The transpiled parts and primitives are in two bundles:
 `primitives.lua` for the files of `p/` and `parts.lua` for those
@@ -50,7 +53,9 @@ All of them are made by the transpiler at its commit "Turn
 planar textures into calls", from `models/ef08217_05.ldr` of
 [elecfreaks_ldraw](https://github.com/nagydani/elecfreaks_ldraw)
 at commit fc1ae64, with the parts it uses from there and from
-the LDraw parts library of ldraw.org, update 2026-09.
+the LDraw parts library of ldraw.org, update 2026-09. The images
+`microbitv2_front.png` and `microbitv2_back.png` are from
+`parts/textures/` of elecfreaks_ldraw.
 
 Compy's screen has no depth buffer, so the scene is drawn into
 a canvas with one. Compy also sets its own drawing colour, so

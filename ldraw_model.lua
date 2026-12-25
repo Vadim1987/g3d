@@ -9,7 +9,7 @@ local g3d = require("g3d")
 local vectors = require("g3d_vectors")
 local ldraw_verts = require("ldraw_verts")
 local ldraw_parts = require("ldraw_parts")
-local ldraw_shader = require("ldraw_shader")
+local ldraw_shaders = require("ldraw_shaders")
 local quaternions = require("quaternions")
 
 local ldraw_model = { }
@@ -194,25 +194,48 @@ local function linesMesh(lines)
   )
 end
 
--- The middle of the box around the vertices, and the distance
--- from there to its corners
-local function ballOfVerts(verts)
+-- The middle of the box around the vertices of the models, and
+-- the distance from there to its corners
+local function ballOfModels(models)
   local low, high = emptyBox()
-  for _, vertex in ipairs(verts) do
-    widen(low, high, vertex)
+  for _, model in ipairs(models) do
+    for _, vertex in ipairs(model.verts) do
+      widen(low, high, vertex)
+    end
   end
   local middle = middleOf(low, high)
   return middle, distance(high, middle)
 end
 
--- A shape: the g3d model of a part file in a colour, and the
--- ball that holds it. The mesh of its lines is built when they
--- are first drawn, as most parts never have theirs drawn.
+-- The g3d model of the faces a texture is on, or of those
+-- without any, drawn by the shader for them
+local function modelOf(texture)
+  local model = g3d.newModel(texture.verts, texture.image)
+  model.shader = ldraw_shaders.plain
+  if texture.image then
+    model.shader = ldraw_shaders.texture
+  end
+  return model
+end
+
+-- The g3d models of a part file in a colour, one for each
+-- texture on its faces, and one for its faces without any
+local function modelsOf(file, colour)
+  local models = { }
+  for _, texture in ipairs(ldraw_verts.build(file, colour)) do
+    table.insert(models, modelOf(texture))
+  end
+  return models
+end
+
+-- A shape: the g3d models of a part file in a colour, and the
+-- ball that holds them. The mesh of its lines is built when
+-- they are first drawn, as most parts never have theirs drawn.
 local function newShape(file, colour)
-  local verts = ldraw_verts.build(file, colour)
-  local middle, radius = ballOfVerts(verts)
+  local models = modelsOf(file, colour)
+  local middle, radius = ballOfModels(models)
   return {
-    model = g3d.newModel(verts),
+    models = models,
     middle = middle,
     radius = radius,
     file = file,
@@ -412,12 +435,18 @@ function ldraw_model.stopDrawing()
   gfx.setCanvas()
 end
 
--- Draws the parts: the shape of each, with the part's matrix
+-- Draws a part: its shape's models, with the part's matrix
+local function drawPart(part)
+  for _, model in ipairs(part.shape.models) do
+    model.matrix = part.matrix
+    model:draw()
+  end
+end
+
+-- Draws the parts
 function ldraw_model.drawParts(parts)
   for _, part in ipairs(parts) do
-    local model = part.shape.model
-    model.matrix = part.matrix
-    model:draw(ldraw_shader)
+    drawPart(part)
   end
 end
 
@@ -609,14 +638,23 @@ local function rayInPart(ray, part)
   }
 end
 
--- How far along the ray it hits the part, or math.huge
-local function hitPart(ray, part)
-  local inside = rayInPart(ray, part)
-  local verts = part.shape.model.verts
+-- How far along the ray it hits the vertices' triangles, or
+-- math.huge
+local function hitVerts(ray, verts)
   local nearest = math.huge
   for i = 1, #verts, 3 do
     local a, b, c = verts[i], verts[i + 1], verts[i + 2]
-    nearest = math.min(nearest, hitTriangle(inside, a, b, c))
+    nearest = math.min(nearest, hitTriangle(ray, a, b, c))
+  end
+  return nearest
+end
+
+-- How far along the ray it hits the part, or math.huge
+local function hitPart(ray, part)
+  local inside = rayInPart(ray, part)
+  local nearest = math.huge
+  for _, model in ipairs(part.shape.models) do
+    nearest = math.min(nearest, hitVerts(inside, model.verts))
   end
   return nearest
 end
