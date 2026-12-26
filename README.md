@@ -22,6 +22,21 @@ camera so what was pressed stays under the pointer. The right
 button, or the left one with Shift, turns the model, and the
 wheel moves the camera forward and back. Esc leaves the program.
 
+A Joystick:bit on USB works too, with
+[microbit-lua](https://github.com/nagydani/microbit-lua) on its
+micro:bit. The stick moves the camera forward, back, left and
+right. The left and right buttons change the page, and the down
+button highlights the cells in turn, then none. The model turns
+as the Joystick:bit is turned. While the up button is held, the
+model stays still, so it can be turned on in several moves, like
+a mouse that is lifted off the table. Turns around the vertical
+work once the compass has seen enough directions, after some
+seconds of turning the Joystick:bit every way.
+`joystickbit.lua` sends the micro:bit the program in
+`joystickbit_board.lua` and reads what it prints, `attitude.lua`
+tells from that how the Joystick:bit has turned, and
+`hard_iron.lua` finds the offset of its compass.
+
 The model is LDraw files made into Lua by the LDraw to Lua
 transpiler. They run in the transpiler's runtime, `ldraw.lua`
 with `linalg.lua`, like its edgetest project. `ldraw_files.lua`
@@ -96,10 +111,12 @@ with each part's matrix. Its functions:
 - `turnToward(direction, x, y)` turns the camera where it stands
   so that a direction comes under a screen point, `orbit(centre,
   right, down)` turns it around a centre as if the model turned
-  right and down, and `advance(distance)` moves it along its
-  look. The camera's orientation is a unit quaternion, made with
-  `quaternions.lua` without trigonometry. Both turns are around
-  axes across the screen, so the camera does not roll.
+  right and down, `turn(centre, w, x, y, z)` does the same for
+  any turn, a unit quaternion in the camera's frame, and
+  `move(ahead, left)` moves it without turning it. The camera's
+  orientation is a unit quaternion, made with `quaternions.lua`
+  without trigonometry. `turnToward` and `orbit` turn it around
+  axes across the screen, so they do not roll it.
 
 ## Features
 
