@@ -716,18 +716,23 @@ function ldraw_model.turnToward(direction, x, y)
   place(view.eye, turn)
 end
 
--- Turns the camera around the centre the other way from the
--- model: right turns the model to the right, around the
--- screen's up, and down turns its front down, around the
--- screen's right, each by about that many radians. The camera
--- keeps its place from the centre, seen in its own frame.
-function ldraw_model.orbit(centre, right, down)
+-- Turns the model around the centre by the turn w, x, y, z, in
+-- the camera's frame, as it looks: it is the camera that turns
+-- around the centre, the other way. It keeps its place from
+-- the centre, seen in its own frame.
+function ldraw_model.turn(centre, w, x, y, z)
   local away = inCamera(minus(view.eye, centre))
-  local facing = turnedBy(
-    quaternions.around(0, down / 2, -right / 2)
-  )
+  local facing = turnedBy(quaternions.conjugate(w, x, y, z))
   away = quaternions.turned(away, unpack(facing))
   place(plus(centre, away, 1), facing)
+end
+
+-- Turns the model to the right, around the screen's up, and
+-- its front down, around the screen's right, each by about that
+-- many radians
+function ldraw_model.orbit(centre, right, down)
+  local w, x, y, z = quaternions.around(0, -down / 2, right / 2)
+  ldraw_model.turn(centre, w, x, y, z)
 end
 
 -- Where the part's matrix puts the origin of its frame: the
@@ -741,10 +746,14 @@ function ldraw_model.originOf(part)
   }
 end
 
--- Moves the camera the distance along its look
-function ldraw_model.advance(distance)
-  local eye = plus(view.eye, inWorld(CAMERA_LOOK), distance)
-  place(eye, view.turn)
+-- Moves the camera ahead, along its look, and to its left
+function ldraw_model.move(ahead, left)
+  local way = inWorld({
+    ahead,
+    left,
+    0
+  })
+  place(plus(view.eye, way, 1), view.turn)
 end
 
 return ldraw_model

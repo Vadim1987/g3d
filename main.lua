@@ -5,7 +5,8 @@
 -- change the page. A click on a cell highlights its parts, and
 -- a click on a part highlights that part. Pointing at a cell
 -- shows its description. The mouse turns the model and the
--- camera. Esc leaves.
+-- camera. A Joystick:bit on USB moves the camera with its stick
+-- and turns the model as it is turned itself. Esc leaves.
 
 -- The transpiler's runtime, loaded as its edgetest does, with
 -- the matrix comparison tolerance of the LDraw spec
@@ -15,6 +16,8 @@ require("ldraw")
 
 local ldraw_files = require("ldraw_files")
 local ldraw_model = require("ldraw_model")
+local joystickbit = require("joystickbit")
+local attitude = require("attitude")
 local vectors = require("g3d_vectors")
 local g3d = require("g3d")
 
@@ -220,6 +223,12 @@ end
 function upLevel()
   showPage(pages[current].up.index)
 end
+
+-- A Joystick:bit that has been turned on is sensed anew
+joystickbit.onStart = attitude.forget
+
+-- However the program ends, the Joystick:bit's console is freed
+compy.before_exit = joystickbit.stop
 
 -- Leaves the program, clearing the screen it drew on. Not
 -- named quit, which Compy has for leaving Compy itself.
@@ -488,7 +497,91 @@ end
 local WHEEL_STEP = 1
 
 function love.wheelmoved(x, y)
-  ldraw_model.advance(y * WHEEL_STEP)
+  ldraw_model.move(y * WHEEL_STEP, 0)
+end
+
+-- How fast the stick moves the camera when pushed all the way,
+-- in studs a second, and how far it may be from its middle when
+-- it is let go
+local STICK_SPEED = 15
+local STICK_SLACK = 0.1
+
+-- Moves the camera by the stick, as long as it was held
+function moveByStick(sample)
+  local ahead, right = sample.ahead, sample.right
+  local push = math.max(math.abs(ahead), math.abs(right))
+  if STICK_SLACK < push then
+    local step = STICK_SPEED * sample.time
+    ldraw_model.move(ahead * step, -right * step)
+  end
+end
+
+-- Highlights the item after the last one that is highlighted:
+-- the first if none is, and none after the last
+function highlightNext()
+  local items = pages[current].items
+  local last = 0
+  for i, item in ipairs(items) do
+    if isHighlighted(item) then
+      last = i
+    end
+  end
+  highlighted = { }
+  local following = items[last + 1]
+  if following then
+    markItem(following, true)
+  end
+end
+
+-- What the Joystick:bit's right hand buttons do: left and right
+-- change the page, down highlights the next item, and up holds
+-- the model while it is down
+local BUTTONS = {
+  C = prevStep,
+  F = nextStep,
+  E = highlightNext
+}
+local HOLD = "D"
+
+-- The names of the buttons that were down in the last sample
+local were_down = ""
+
+-- Does what the buttons do that have just been pressed
+function pressButtons(down)
+  for name, go in pairs(BUTTONS) do
+    local was_up = not were_down:find(name)
+    local pressed = was_up and down:find(name)
+    if pressed then
+      go()
+    end
+  end
+  were_down = down
+end
+
+-- Turns the model as the Joystick:bit has turned, unless it is
+-- held. The model is let go where the board is then, so it can
+-- be turned further in several moves, like a mouse that is
+-- lifted off the table.
+function turnByBoard(sample)
+  local ready = attitude.sense(sample.up, sample.field)
+  if not ready then
+    return
+  end
+  if sample.down:find(HOLD) then
+    attitude.letGo()
+  else
+    local centre = pages[current].model.centre
+    ldraw_model.turn(centre, attitude.turn())
+  end
+end
+
+function love.update(dt)
+  local sample = joystickbit.read(dt)
+  if sample then
+    pressButtons(sample.down)
+    moveByStick(sample)
+    turnByBoard(sample)
+  end
 end
 
 local scene = gfx.newCanvas()
