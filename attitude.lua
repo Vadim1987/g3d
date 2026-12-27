@@ -20,20 +20,19 @@ local UP = {
 }
 
 -- The file that keeps the compass's hard iron offset for the
--- next start: x, y and z, with spaces between
-local OFFSET_FILE = "compass.txt"
+-- next start, and what is written into it
+local OFFSET_FILE = "offset.lua"
+local OFFSET_CODE = "offset = {\n  %s,\n  %s,\n  %s\n}\n"
 
--- The offset kept in the file, if there is one
+-- The offset kept in the file, if there is one. The file sets
+-- it in a table of its own.
 local function keptOffset()
-  local text = readfile(OFFSET_FILE, true) or ""
-  local x, y, z = text:match("(%S+) (%S+) (%S+)")
-  if x then
-    return {
-      tonumber(x),
-      tonumber(y),
-      tonumber(z)
-    }
+  local kept = { }
+  local chunk = loadfile(OFFSET_FILE)
+  if chunk then
+    setfenv(chunk, kept)()
   end
+  return kept.offset
 end
 
 -- What the accelerometer and the compass read, smoothed, and
@@ -53,7 +52,7 @@ local shown
 -- Keeps the offset for the next start
 function attitude.keep()
   if offset then
-    writefile(OFFSET_FILE, table.concat(offset, " "))
+    writefile(OFFSET_FILE, OFFSET_CODE:format(unpack(offset)))
   end
 end
 
