@@ -69,7 +69,7 @@ makes of them, one for each: `ldr_ef08217_05.lua`,
 All of them are made by the transpiler at its commit "Turn
 planar textures into calls", from `models/ef08217_05.ldr` of
 [elecfreaks_ldraw](https://github.com/nagydani/elecfreaks_ldraw)
-at commit fc1ae64, with the parts it uses from there and from
+at commit 8f19113, with the parts it uses from there and from
 the LDraw parts library of ldraw.org, update 2026-09. The images
 `microbitv2_front.png` and `microbitv2_back.png` are from
 `parts/textures/` of elecfreaks_ldraw.

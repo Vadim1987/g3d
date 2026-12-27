@@ -93,6 +93,7 @@ STEP()
 place(M, T, W, dat_3673, Black, -70, -20, 280, 10)
 place(M, T, W, dat_3673, Black, -70, -20, 200, 10)
 STEP()
+GROUP_BEGIN("Servo")
 rot(
   M,
   T,
@@ -107,6 +108,7 @@ rot(
   -0.35355327
 )
 place(M, T, W, dat_ef09086body, Lime, -55, -40, 240, 12)
+GROUP_END()
 STEP()
 rot(
   M,
