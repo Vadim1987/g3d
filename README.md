@@ -35,7 +35,7 @@ off the table. The first time, turns around the vertical work
 after some seconds of turning the Joystick:bit every way, once
 the offset of its compass is found. `offset.lua` keeps the
 offset for the next start, and the program goes on correcting
-it.
+it. A micro:bit out of the Joystick:bit turns the model too.
 `joystickbit.lua` sends the micro:bit the program in
 `joystickbit_board.lua` and reads what it prints, `attitude.lua`
 tells from that how the Joystick:bit has turned, and
