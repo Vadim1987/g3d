@@ -735,6 +735,13 @@ function ldraw_model.orbit(centre, right, down)
   ldraw_model.turn(centre, w, x, y, z)
 end
 
+-- Turns the camera where it is to its left and up, each by
+-- about that many radians
+function ldraw_model.look(left, up)
+  local w, x, y, z = quaternions.around(0, -up / 2, left / 2)
+  place(view.eye, turnedBy(w, x, y, z))
+end
+
 -- Where the part's matrix puts the origin of its frame: the
 -- matrix's translation
 function ldraw_model.originOf(part)

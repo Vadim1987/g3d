@@ -5,8 +5,8 @@
 -- change the page. A click on a cell highlights its parts, and
 -- a click on a part highlights that part. Pointing at a cell
 -- shows its description. The mouse turns the model and the
--- camera. A Joystick:bit on USB moves the camera with its stick
--- and turns the model as it is turned itself. Esc leaves.
+-- camera. A Joystick:bit on USB moves and turns the camera with
+-- its stick, and the model as it is turned itself. Esc leaves.
 
 -- The transpiler's runtime, loaded as its edgetest does, with
 -- the matrix comparison tolerance of the LDraw spec
@@ -530,19 +530,33 @@ function love.wheelmoved(x, y)
 end
 
 -- How fast the stick moves the camera when pushed all the way,
--- in studs a second, and how far it may be from its middle when
--- it is let go
-local STICK_SPEED = 15
+-- in studs a second, how fast it turns it, in radians a second,
+-- and how far it may be from its middle when it is let go
+local MOVE_SPEED = 15
+local LOOK_SPEED = 1
 local STICK_SLACK = 0.1
 
--- Moves the camera by the stick, as long as it was held
-function moveByStick(sample)
-  local ahead, right = sample.ahead, sample.right
-  local push = math.max(math.abs(ahead), math.abs(right))
-  if STICK_SLACK < push then
-    local step = STICK_SPEED * sample.time
-    ldraw_model.move(ahead * step, -right * step)
+-- The Joystick:bit's up button: while it is down, the stick
+-- turns the camera instead of moving it
+local LOOK = "D"
+
+-- Moves or turns the camera by the stick, for the time it has
+-- been pushed: ahead moves it ahead or turns it up
+function followStick(sample)
+  local ahead = sample.ahead * sample.time
+  local left = -sample.right * sample.time
+  if sample.down:find(LOOK) then
+    ldraw_model.look(left * LOOK_SPEED, ahead * LOOK_SPEED)
+  else
+    ldraw_model.move(ahead * MOVE_SPEED, left * MOVE_SPEED)
   end
+end
+
+-- Whether the stick is pushed
+function isPushed(sample)
+  local ahead = math.abs(sample.ahead)
+  local right = math.abs(sample.right)
+  return STICK_SLACK < math.max(ahead, right)
 end
 
 -- The index of the last item that is highlighted, or 0
@@ -617,7 +631,9 @@ function love.update(dt)
   local sample = joystickbit.read(dt)
   if sample then
     pressButtons(sample.down)
-    moveByStick(sample)
+    if isPushed(sample) then
+      followStick(sample)
+    end
     turnByBoard(sample)
   end
 end

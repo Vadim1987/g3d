@@ -8,7 +8,7 @@ local io = require("microbit.io")
 -- The names of the buttons that are down
 local function buttonsDown()
   local down = ""
-  for name in ("BCEF"):gmatch(".") do
+  for name in ("BCDEF"):gmatch(".") do
     if stick.isDown(name) then
       down = down .. name
     end
