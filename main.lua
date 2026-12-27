@@ -544,7 +544,7 @@ local LOOK = "D"
 -- been pushed: ahead moves it ahead or turns it up
 function followStick(sample)
   local ahead = sample.ahead * sample.time
-  local left = -sample.right * sample.time
+  local left = sample.left * sample.time
   if sample.down:find(LOOK) then
     ldraw_model.look(left * LOOK_SPEED, ahead * LOOK_SPEED)
   else
@@ -552,11 +552,10 @@ function followStick(sample)
   end
 end
 
--- Whether the stick is pushed
 function isPushed(sample)
   local ahead = math.abs(sample.ahead)
-  local right = math.abs(sample.right)
-  return STICK_SLACK < math.max(ahead, right)
+  local left = math.abs(sample.left)
+  return STICK_SLACK < math.max(ahead, left)
 end
 
 -- The index of the last item that is highlighted, or 0
