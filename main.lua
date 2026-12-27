@@ -193,15 +193,17 @@ end
 
 addPages(MODEL, compy.ldraw.Light_Grey, 0)
 
--- The page shown, and the placements that are highlighted
+-- The page shown, the placements that are highlighted, and the
+-- index of the item whose description the Joystick:bit shows
 local current
 local highlighted
+local described
 
 -- Shows the page of the index, with nothing highlighted, and
 -- the camera in the view of the page's model, as it was left
 -- there
 function showPage(index)
-  current, highlighted = index, { }
+  current, highlighted, described = index, { }, nil
   ldraw_model.useView(pages[index].model.view)
 end
 
@@ -450,7 +452,9 @@ end
 
 -- The right button, or the left one with Shift, starts turning
 -- the model and hides the pointer. The left one alone presses.
+-- Any of them hides the description the Joystick:bit shows.
 function love.mousepressed(x, y, button)
+  described = nil
   if turnsModel(button) then
     grip, turning, moved = nil, true, false
     love.mouse.setRelativeMode(true)
@@ -525,8 +529,9 @@ function moveByStick(sample)
   end
 end
 
--- Highlights the item after the last one that is highlighted:
--- the first if none is, and none after the last
+-- Highlights the item after the last one that is highlighted,
+-- and shows its description: the first if none is, and none
+-- after the last
 function highlightNext()
   local items = pages[current].items
   local last = 0
@@ -535,8 +540,8 @@ function highlightNext()
       last = i
     end
   end
-  highlighted = { }
-  local following = items[last + 1]
+  highlighted, described = { }, last + 1
+  local following = items[described]
   if following then
     markItem(following, true)
   end
@@ -695,9 +700,13 @@ function drawDescription(item, cell)
 end
 
 -- Draws the description of the item whose cell the pointer is
--- on, if it is on one
+-- on, or else of the one the Joystick:bit has highlighted
 function drawPointedAt()
   local item, cell = itemAt(love.mouse.getPosition())
+  if not item then
+    item = pages[current].items[described]
+    cell = CELLS[described]
+  end
   if item then
     drawDescription(item, cell)
   end

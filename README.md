@@ -26,14 +26,14 @@ A Joystick:bit on USB works too, with
 [microbit-lua](https://github.com/nagydani/microbit-lua) on its
 micro:bit. The stick moves the camera forward, back, left and
 right. The left and right buttons change the page, and the down
-button highlights the cells in turn, then none. The model turns
-as the Joystick:bit is turned. While the up button is held, the
-model stays still, so it can be turned on in several moves, like
-a mouse that is lifted off the table. The first time, turns
-around the vertical work after some seconds of turning the
-Joystick:bit every way, once the offset of its compass is found.
-`compass.txt` keeps the offset for the next start, and the
-program goes on correcting it.
+button highlights the cells in turn, with their descriptions,
+then none. The model turns as the Joystick:bit is turned. While
+the up button is held, the model stays still, so it can be
+turned on in several moves, like a mouse that is lifted off the
+table. The first time, turns around the vertical work after some
+seconds of turning the Joystick:bit every way, once the offset
+of its compass is found. `compass.txt` keeps the offset for the
+next start, and the program goes on correcting it.
 `joystickbit.lua` sends the micro:bit the program in
 `joystickbit_board.lua` and reads what it prints, `attitude.lua`
 tells from that how the Joystick:bit has turned, and
