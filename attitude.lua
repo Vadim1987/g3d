@@ -45,8 +45,8 @@ end
 
 -- The share of each new sample in the smoothed vectors. The
 -- compass is noisier.
-local UP_SHARE = 0.2
-local FIELD_SHARE = 0.1
+local UP_SHARE = 0.5
+local FIELD_SHARE = 0.2
 
 -- G in the accelerometer's units, and how far from it a sample
 -- may be and still be taken for gravity alone
@@ -135,12 +135,31 @@ local function turnOfBoard()
   return w, x, y, z
 end
 
--- The turn of the board since the last call
+-- How far the board may turn before the model follows, as the
+-- sine of half the angle: more than the sensors' noise turns
+-- it, so the model stands still when the board does
+local SLACK = 0.015
+
+-- The turn that is left when the slack is taken from the turn
+-- w, x, y, z
+local function withoutSlack(w, x, y, z)
+  local size = vectors.magnitude(x, y, z)
+  if size < SLACK then
+    return unpack(quaternions.NONE)
+  end
+  local share = 1 - SLACK / size
+  x, y, z = share * x, share * y, share * z
+  return quaternions.normalized(w, x, y, z)
+end
+
+-- The turn for the model to follow the board
 function attitude.turn()
-  local before = shown
-  shown = { turnOfBoard() }
-  local w, x, y, z = quaternions.conjugate(unpack(before))
-  return quaternions.product(shown, w, x, y, z)
+  local w, x, y, z = quaternions.conjugate(unpack(shown))
+  local board = { turnOfBoard() }
+  w, x, y, z = quaternions.product(board, w, x, y, z)
+  local step = { withoutSlack(w, x, y, z) }
+  shown = { quaternions.product(step, unpack(shown)) }
+  return unpack(step)
 end
 
 return attitude
