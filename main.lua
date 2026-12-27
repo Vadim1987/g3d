@@ -548,14 +548,16 @@ function highlightNext()
 end
 
 -- What the Joystick:bit's right hand buttons do: left and right
--- change the page, down highlights the next item, and up holds
--- the model while it is down
+-- change the page, and down highlights the next item
 local BUTTONS = {
   C = prevStep,
   F = nextStep,
   E = highlightNext
 }
-local HOLD = "D"
+
+-- The micro:bit's button B holds the model while it is down, so
+-- that works without the Joystick:bit too
+local HOLD = "B"
 
 -- The names of the buttons that were down in the last sample
 local were_down = ""

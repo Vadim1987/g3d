@@ -7,7 +7,7 @@ local serial = require("microbit.serial")
 -- The names of the buttons that are down
 local function buttonsDown()
   local down = ""
-  for name in ("CDEF"):gmatch(".") do
+  for name in ("BCEF"):gmatch(".") do
     if stick.isDown(name) then
       down = down .. name
     end
