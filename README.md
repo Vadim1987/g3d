@@ -33,7 +33,7 @@ the up button is held, the model stays still, so it can be
 turned on in several moves, like a mouse that is lifted off the
 table. The first time, turns around the vertical work after some
 seconds of turning the Joystick:bit every way, once the offset
-of its compass is found. `compass.txt` keeps the offset for the
+of its compass is found. `offset.lua` keeps the offset for the
 next start, and the program goes on correcting it.
 `joystickbit.lua` sends the micro:bit the program in
 `joystickbit_board.lua` and reads what it prints, `attitude.lua`
