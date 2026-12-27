@@ -19,28 +19,109 @@ local UP = {
   1
 }
 
--- The board's up and the Earth's field, unit vectors in its own
--- axes, smoothed, and the compass's hard iron offset. There is
--- no field before the offset is known.
+-- The file that keeps the compass's hard iron offset for the
+-- next start: x, y and z, with spaces between
+local OFFSET_FILE = "compass.txt"
+
+-- The offset kept in the file, if there is one
+local function keptOffset()
+  local text = readfile(OFFSET_FILE, true) or ""
+  local x, y, z = text:match("(%S+) (%S+) (%S+)")
+  if x then
+    return {
+      tonumber(x),
+      tonumber(y),
+      tonumber(z)
+    }
+  end
+end
+
+-- What the accelerometer and the compass read, smoothed, and
+-- the compass's hard iron offset, once it is known
 local up
 local field
-local offset
+local offset = keptOffset()
 
 -- The turn that makes the board level as it was let go, the
 -- unit vector to magnetic north then, seen after that turn, and
--- the turn of the model since
+-- the turn of the model since. There is no north before the
+-- offset is known.
 local level
 local north
 local shown
 
--- The unit vector old moved the share of the way to the vector
--- new, and made one long again
+-- Keeps the offset for the next start
+function attitude.keep()
+  if offset then
+    writefile(OFFSET_FILE, table.concat(offset, " "))
+  end
+end
+
+-- Forgets how the board was, as it has been turned on. The
+-- model turns on from where it is. The offset is kept, and
+-- checked with the samples to come.
+function attitude.forget()
+  up = nil
+  field = nil
+end
+
+local function unit(v)
+  return { vectors.normalize(unpack(v)) }
+end
+
+-- The turn that takes the board's up, once the board is
+-- levelled, onto the up it had
+local function tilt()
+  local seen = quaternions.turned(unit(up), unpack(level))
+  return quaternions.between(seen, UP)
+end
+
+-- The unit vector to magnetic north, once the board is levelled
+-- and tilted back
+local function heading()
+  local earth = {
+    field[1] - offset[1],
+    field[2] - offset[2],
+    field[3] - offset[3]
+  }
+  local seen = quaternions.turned(earth, unpack(level))
+  seen = quaternions.turned(seen, tilt())
+  return { vectors.normalize(seen[1], seen[2], 0) }
+end
+
+-- The turn around the vertical that takes the heading onto the
+-- north the board had, or none before the offset is known
+local function headingTurn()
+  if offset then
+    return quaternions.between(heading(), north)
+  end
+  return unpack(quaternions.NONE)
+end
+
+-- Changes the offset. The north is changed with it, so that the
+-- turn stays as it is and the model does not jump.
+local function setOffset(new)
+  local turn = { headingTurn() }
+  offset = new
+  north = quaternions.turned(heading(), unpack(turn))
+end
+
+-- Lets the model go: it turns on from here as the board is now
+function attitude.letGo()
+  level = { quaternions.between(unit(up), UP) }
+  shown = quaternions.NONE
+  if offset then
+    north = heading()
+  end
+end
+
+-- The vector old moved the share of the way to the vector new
 local function smoothed(old, new, share)
-  local x, y, z = vectors.normalize(unpack(new))
-  x = old[1] + share * (x - old[1])
-  y = old[2] + share * (y - old[2])
-  z = old[3] + share * (z - old[3])
-  return { vectors.normalize(x, y, z) }
+  return {
+    old[1] + share * (new[1] - old[1]),
+    old[2] + share * (new[2] - old[2]),
+    old[3] + share * (new[3] - old[3])
+  }
 end
 
 -- The share of each new sample in the smoothed vectors. The
@@ -53,23 +134,6 @@ local FIELD_SHARE = 0.2
 local G = 1000
 local G_SLACK = 100
 
--- Forgets all that was sensed, as the board has been turned on
--- and its compass is uncalibrated. The model turns on from
--- where it is.
-function attitude.forget()
-  up = nil
-  field = nil
-  offset = nil
-  hard_iron.forget()
-end
-
--- Lets the model go: it turns on from here as the board is now
-function attitude.letGo()
-  level = { quaternions.between(up, UP) }
-  north = nil
-  shown = quaternions.NONE
-end
-
 -- Follows gravity. A sample too far from G is not gravity
 -- alone, as the board is being pushed, and is left out. The
 -- model is let go at the first one that is.
@@ -81,58 +145,25 @@ local function senseUp(new)
   if up then
     up = smoothed(up, new, UP_SHARE)
   else
-    up = { vectors.normalize(unpack(new)) }
+    up = new
     attitude.letGo()
   end
 end
 
--- Follows the Earth's field, the sample less the offset
-local function followField(new)
-  local x = new[1] - offset[1]
-  local y = new[2] - offset[2]
-  local z = new[3] - offset[3]
-  local earth = {
-    x,
-    y,
-    z
-  }
-  field = smoothed(field or earth, earth, FIELD_SHARE)
-end
-
 -- Takes a sample of the accelerometer, pointing up, and one of
--- the compass, which first tells the offset. Tells whether it
--- is known yet which way is up.
+-- the compass, which goes on checking the offset. Tells whether
+-- it is known yet which way is up.
 function attitude.sense(new_up, new_field)
+  field = smoothed(field or new_field, new_field, FIELD_SHARE)
   senseUp(new_up)
-  if offset then
-    followField(new_field)
-  else
-    offset = hard_iron.estimate(new_field)
+  if not up then
+    return false
   end
-  return up ~= nil
-end
-
--- The turn around the vertical that takes the heading of the
--- field, once the board is levelled and tilted by w, x, y, z,
--- onto the heading it had. The first one is the one it had, so
--- the model does not jump when the offset becomes known.
-local function headingTurn(w, x, y, z)
-  local levelled = quaternions.turned(field, unpack(level))
-  local seen = quaternions.turned(levelled, w, x, y, z)
-  local heading = { vectors.normalize(seen[1], seen[2], 0) }
-  north = north or heading
-  return quaternions.between(heading, north)
-end
-
--- The turn of the board since the model was let go
-local function turnOfBoard()
-  local seen = quaternions.turned(up, unpack(level))
-  local w, x, y, z = quaternions.between(seen, UP)
-  if field then
-    local heading = { headingTurn(w, x, y, z) }
-    return quaternions.product(heading, w, x, y, z)
+  local found = hard_iron.estimate(new_field)
+  if found then
+    setOffset(found)
   end
-  return w, x, y, z
+  return true
 end
 
 -- How far the board may turn before the model follows, as the
@@ -152,10 +183,12 @@ local function withoutSlack(w, x, y, z)
   return quaternions.normalized(w, x, y, z)
 end
 
--- The turn for the model to follow the board
+-- The turn for the model to follow the board, which has tilted
+-- and then turned around the vertical since it was let go
 function attitude.turn()
+  local around = { headingTurn() }
+  local board = { quaternions.product(around, tilt()) }
   local w, x, y, z = quaternions.conjugate(unpack(shown))
-  local board = { turnOfBoard() }
   w, x, y, z = quaternions.product(board, w, x, y, z)
   local step = { withoutSlack(w, x, y, z) }
   shown = { quaternions.product(step, unpack(shown)) }
