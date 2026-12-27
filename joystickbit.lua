@@ -59,7 +59,7 @@ local function take(down, numbers)
   local x, y, ax, ay, az, mx, my, mz = unpack(numbers)
   sample = {
     down = down,
-    right = x,
+    left = x,
     ahead = y,
     up = inCamera(ax, ay, az),
     field = inCamera(mx, my, mz)
@@ -112,7 +112,7 @@ end
 
 -- The board's last sample, if one has come since the last call,
 -- dt seconds ago: the names of the buttons that are down, how
--- far the stick is pushed right and ahead, which way is up,
+-- far the stick is pushed left and ahead, which way is up,
 -- as long as the acceleration that holds the board up, in
 -- thousandths of G, the magnetic field, in nanoteslas, and the
 -- time since the sample before

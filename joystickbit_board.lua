@@ -37,7 +37,7 @@ end
 -- below this. A stick keeps at least one of them above it.
 local LOOSE = -0.9
 
--- How far the stick is pushed right and up, from -1 to 1. When
+-- How far the stick is pushed left and up, from -1 to 1. When
 -- there is no stick, it is taken to be in its middle.
 local function position()
   local x, y = readPulled(io.setPullDown)
@@ -50,7 +50,7 @@ local function position()
 end
 
 -- Prints the buttons that are down, how far the stick is pushed
--- right and up, from -1 to 1, and the samples of the
+-- left and up, from -1 to 1, and the samples of the
 -- accelerometer and the compass
 local function report()
   local x, y = position()
