@@ -188,17 +188,29 @@ end
 
 addPages(MODEL, compy.ldraw.Light_Grey, 0)
 
--- The page shown, the placements that are highlighted, and the
--- index of the item whose description the Joystick:bit shows
+-- The page shown, and the placements that are highlighted
 local current
 local highlighted
+
+-- The index of the item that is described, if one is, and since
+-- when
 local described
+local described_since
+
+-- Describes the item of the index, or none if there is none
+function describe(index)
+  described, described_since = index, love.timer.getTime()
+end
+
+-- The index of the cell the pointer is on, if it is on one
+local pointed
 
 -- Shows the page of the index, with nothing highlighted, and
 -- the camera in the view of the page's model, as it was left
 -- there
 function showPage(index)
-  current, highlighted, described = index, { }, nil
+  current, highlighted, pointed = index, { }, nil
+  describe(nil)
   ldraw_model.useView(pages[index].model.view)
 end
 
@@ -330,12 +342,12 @@ function controlAt(page, x, y)
   end
 end
 
--- The item of the page shown whose cell is under the point x,
--- y, and the cell, if there is one
-function itemAt(x, y)
-  for i, item in ipairs(pages[current].items) do
+-- The index of the cell of the page shown under the point x, y,
+-- if there is one
+function cellAt(x, y)
+  for i = 1, #(pages[current].items) do
     if isOn(CELLS[i], x, y) then
-      return item, CELLS[i]
+      return i
     end
   end
 end
@@ -425,9 +437,9 @@ function press(x, y)
     control.go()
     return
   end
-  local item = itemAt(x, y)
-  if item then
-    toggle(item)
+  local cell = cellAt(x, y)
+  if cell then
+    toggle(pages[current].items[cell])
   else
     gripView(x, y)
   end
@@ -447,9 +459,7 @@ end
 
 -- The right button, or the left one with Shift, starts turning
 -- the model and hides the pointer. The left one alone presses.
--- Any of them hides the description the Joystick:bit shows.
 function love.mousepressed(x, y, button)
-  described = nil
   if turnsModel(button) then
     grip, turning, moved = nil, true, false
     love.mouse.setRelativeMode(true)
@@ -474,13 +484,24 @@ function turnModel(dx, dy)
   moved = true
 end
 
+-- Describes the item whose cell the pointer comes to
+function pointAt(x, y)
+  local cell = cellAt(x, y)
+  if cell ~= pointed then
+    pointed = cell
+    describe(cell)
+  end
+end
+
 -- Moving the mouse turns the model, or turns the camera so what
--- it grips stays under the pointer
+-- it grips stays under the pointer, or else points
 function love.mousemoved(x, y, dx, dy)
   if turning then
     turnModel(dx, dy)
   elseif grip then
     dragView(x, y)
+  else
+    pointAt(x, y)
   end
 end
 
@@ -524,21 +545,27 @@ function moveByStick(sample)
   end
 end
 
--- Highlights the item after the last one that is highlighted,
--- and shows its description: the first if none is, and none
--- after the last
-function highlightNext()
-  local items = pages[current].items
+-- The index of the last item that is highlighted, or 0
+function lastHighlighted()
   local last = 0
-  for i, item in ipairs(items) do
+  for i, item in ipairs(pages[current].items) do
     if isHighlighted(item) then
       last = i
     end
   end
-  highlighted, described = { }, last + 1
-  local following = items[described]
-  if following then
-    markItem(following, true)
+  return last
+end
+
+-- Highlights the item after the last one that is highlighted,
+-- and describes it: the first if none is, and none after the
+-- last
+function highlightNext()
+  local index = lastHighlighted() + 1
+  local item = pages[current].items[index]
+  highlighted = { }
+  describe(index)
+  if item then
+    markItem(item, true)
   end
 end
 
@@ -696,16 +723,19 @@ function drawDescription(item, cell)
   gfx.printf(item.descr, x + MARGIN, y + MARGIN, text_w)
 end
 
--- Draws the description of the item whose cell the pointer is
--- on, or else of the one the Joystick:bit has highlighted
-function drawPointedAt()
-  local item, cell = itemAt(love.mouse.getPosition())
-  if not item then
-    item = pages[current].items[described]
-    cell = CELLS[described]
+-- How long an item is described, in seconds
+local DESCRIBED_TIME = 3
+
+-- Draws the description of the item that is described, until
+-- it has been there long enough
+function drawDescribed()
+  local time = love.timer.getTime() - described_since
+  if DESCRIBED_TIME < time then
+    return
   end
+  local item = pages[current].items[described]
   if item then
-    drawDescription(item, cell)
+    drawDescription(item, CELLS[described])
   end
 end
 
@@ -719,5 +749,5 @@ function love.draw()
     drawLinesOver()
   end
   drawPanel(page)
-  drawPointedAt()
+  drawDescribed()
 end

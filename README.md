@@ -13,15 +13,15 @@ right what the step adds, with the count of each part. A
 submodel gets pages of its own. A group made in LeoCAD, like a
 minifigure, gets none: it comes whole, in one step and one cell.
 The controls at the bottom and the arrow keys change the page.
-Pointing at a cell shows its description. A click on a cell
-draws the lines of its parts over the model, and a click beside
-the model clears them. A click on a part draws only the lines of
-that part, or of the whole submodel or group it comes in, and
-makes it the centre the model turns around. Dragging, on the
-model or beside it, turns the camera so what was pressed stays
-under the pointer. The right button, or the left one with Shift,
-turns the model, and the wheel moves the camera forward and
-back. Esc leaves the program.
+Pointing at a cell shows its description for three seconds. A
+click on a cell draws the lines of its parts over the model, and
+a click beside the model clears them. A click on a part draws
+only the lines of that part, or of the whole submodel or group
+it comes in, and makes it the centre the model turns around.
+Dragging, on the model or beside it, turns the camera so what
+was pressed stays under the pointer. The right button, or the
+left one with Shift, turns the model, and the wheel moves the
+camera forward and back. Esc leaves the program.
 
 A Joystick:bit on USB works too, with
 [microbit-lua](https://github.com/nagydani/microbit-lua) on its
