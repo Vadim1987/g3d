@@ -15,10 +15,9 @@ local dot = vectors.dotProduct
 -- The samples, each x, y, z and half the square of its length
 local samples = { }
 
--- Forgets the samples, for another start of the compass
-function hard_iron.forget()
-  samples = { }
-end
+-- The most samples. The oldest go as new ones come, so the
+-- offset follows when a magnet comes near.
+local MOST = 40
 
 -- How far apart the samples are at least, in nanoteslas: far
 -- more than their noise, so a compass that lies still adds none
@@ -120,6 +119,9 @@ local function add(field)
     z,
     dot(x, y, z, x, y, z) / 2
   })
+  if MOST < #samples then
+    table.remove(samples, 1)
+  end
 end
 
 -- Takes a sample of the compass. Gives the offset once the

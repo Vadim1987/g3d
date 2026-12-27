@@ -232,8 +232,12 @@ end
 -- A Joystick:bit that has been turned on is sensed anew
 joystickbit.onStart = attitude.forget
 
--- However the program ends, the Joystick:bit's console is freed
-compy.before_exit = joystickbit.stop
+-- However the program ends, the Joystick:bit's console is
+-- freed, and what is known of its compass is kept
+function compy.before_exit()
+  joystickbit.stop()
+  attitude.keep()
+end
 
 -- Leaves the program, clearing the screen it drew on. Not
 -- named quit, which Compy has for leaving Compy itself.
